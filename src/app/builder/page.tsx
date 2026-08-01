@@ -76,7 +76,7 @@ export default function BuilderPortal() {
                 key={t}
                 onClick={() => setActiveTower(t)}
                 className={`px-4 py-2.5 text-xs font-bold rounded-lg uppercase tracking-wider transition cursor-pointer ${
-                  activeTower === t ? "bg-blue-600 text-white shadow" : "text-slate-450 hover:text-white"
+                  activeTower === t ? "bg-blue-600 text-white shadow" : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
                 {t}
@@ -117,12 +117,12 @@ export default function BuilderPortal() {
                     key={u.id}
                     className={`border rounded-2xl p-5 space-y-3 relative group transition flex flex-col justify-between ${
                       isAvailable 
-                        ? "border-green-500/20 bg-green-500/5 hover:border-green-500/40" 
+                        ? "border-green-500/30 bg-green-500/10 dark:bg-green-500/5 hover:border-green-500/50" 
                         : isSold 
-                        ? "border-red-500/20 bg-red-500/5 hover:border-red-500/40"
+                        ? "border-red-500/30 bg-red-500/10 dark:bg-red-500/5 hover:border-red-500/50"
                         : isBooked 
-                        ? "border-blue-500/20 bg-blue-500/5 hover:border-blue-500/40"
-                        : "border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 hover:border-slate-750"
+                        ? "border-blue-500/30 bg-blue-500/10 dark:bg-blue-500/5 hover:border-blue-500/50"
+                        : "border-slate-300 dark:border-slate-800 bg-slate-100 dark:bg-slate-950 hover:border-slate-400"
                     }`}
                   >
                     <div>
@@ -130,22 +130,22 @@ export default function BuilderPortal() {
                         <span className="text-slate-900 dark:text-white text-base font-black">Flat {u.id}</span>
                         <span className="text-[9px] text-slate-600 dark:text-slate-400 font-bold uppercase">Floor {u.floor}</span>
                       </div>
-                      <p className="text-slate-600 dark:text-slate-400 text-xs font-semibold">{u.type}</p>
-                      <span className="text-blue-500 text-xs sm:text-sm font-black block pt-1.5">{u.price}</span>
+                      <p className="text-slate-700 dark:text-slate-300 text-xs font-semibold">{u.type}</p>
+                      <span className="text-blue-600 dark:text-blue-400 text-xs sm:text-sm font-black block pt-1.5">{u.price}</span>
                     </div>
 
-                    {/* Status picker select control */}
+                    {/* Status picker select control with HIGH-CONTRAST TEXT */}
                     <div className="pt-3 border-t border-slate-200 dark:border-slate-800 mt-4">
                       <label className="block text-[9px] text-slate-600 dark:text-slate-400 font-black uppercase tracking-wider mb-1.5">Action Status</label>
                       <select
                         value={u.status}
                         onChange={(e) => handleUnitStatusChange(activeTower, u.id, e.target.value as Unit["status"])}
-                        className="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-white rounded-lg py-1 px-2 outline-none focus:border-blue-600 cursor-pointer text-[10px] sm:text-xs font-bold"
+                        className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-lg py-1.5 px-2.5 outline-none focus:border-blue-600 cursor-pointer text-xs font-extrabold shadow-sm"
                       >
-                        <option value="Available">Available</option>
-                        <option value="Sold">Sold</option>
-                        <option value="Booked">Booked</option>
-                        <option value="Blocked">Blocked</option>
+                        <option value="Available" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Available</option>
+                        <option value="Sold" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Sold</option>
+                        <option value="Booked" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Booked</option>
+                        <option value="Blocked" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Blocked</option>
                       </select>
                     </div>
 
@@ -170,8 +170,8 @@ export default function BuilderPortal() {
                 {constructionMilestones.map((m, idx) => (
                   <div key={idx} className="space-y-1 text-xs sm:text-sm font-semibold">
                     <div className="flex justify-between items-center text-xs">
-                      <span className="text-slate-350">{m.stage}</span>
-                      <span className="text-blue-500 font-bold">{m.progress}%</span>
+                      <span className="text-slate-700 dark:text-slate-300">{m.stage}</span>
+                      <span className="text-blue-600 dark:text-blue-400 font-bold">{m.progress}%</span>
                     </div>
                     <div className="w-full bg-slate-100 dark:bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-200 dark:border-slate-800">
                       <div className="bg-blue-600 h-full transition-all duration-300" style={{ width: `${m.progress}%` }} />
@@ -184,21 +184,21 @@ export default function BuilderPortal() {
             {/* Document brochure downloads card */}
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-3xl space-y-4">
               <h3 className="font-extrabold text-base text-slate-900 dark:text-white font-display uppercase tracking-wider">Project Documents</h3>
-              <p className="text-slate-450 text-xs font-semibold leading-relaxed">
+              <p className="text-slate-600 dark:text-slate-400 text-xs font-semibold leading-relaxed">
                 Download verified building brochures, price sheets, and RERA approval layouts.
               </p>
               
               <div className="space-y-2 pt-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300">
                 <button 
                   onClick={() => alert("Downloading Project Brochure PDF...")}
-                  className="w-full flex items-center justify-between p-3.5 bg-slate-100 dark:bg-slate-950 hover:bg-slate-850/50 border border-slate-200 dark:border-slate-800 hover:border-slate-200 dark:border-slate-800 rounded-xl transition cursor-pointer"
+                  className="w-full flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl transition cursor-pointer"
                 >
                   <span className="flex items-center"><Download className="w-4 h-4 text-blue-500 mr-2 flex-shrink-0" />Project Brochure</span>
                   <ArrowUpRight className="w-4 h-4 text-slate-600 dark:text-slate-400" />
                 </button>
                 <button 
                   onClick={() => alert("Downloading Unit Pricing PDF Layout...")}
-                  className="w-full flex items-center justify-between p-3.5 bg-slate-100 dark:bg-slate-950 hover:bg-slate-850/50 border border-slate-200 dark:border-slate-800 hover:border-slate-200 dark:border-slate-800 rounded-xl transition cursor-pointer"
+                  className="w-full flex items-center justify-between p-3.5 bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl transition cursor-pointer"
                 >
                   <span className="flex items-center"><Download className="w-4 h-4 text-blue-500 mr-2 flex-shrink-0" />Pricing Layout Sheet</span>
                   <ArrowUpRight className="w-4 h-4 text-slate-600 dark:text-slate-400" />
