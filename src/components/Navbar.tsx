@@ -18,7 +18,11 @@ import {
   Users,
   BookOpen,
   Plus,
-  Wrench
+  Wrench,
+  TrendingUp,
+  LayoutDashboard,
+  ShieldCheck,
+  Send
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Logo } from "./Logo";
@@ -26,6 +30,8 @@ import QuickSearchShortcutModal from "./QuickSearchShortcutModal";
 
 export default function Navbar() {
   const { data: session } = useSession();
+  const userRole = (session?.user as any)?.role || "BUYER";
+
   const [isOpen, setIsOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [theme, setTheme] = useState<"dark" | "light">("light");
@@ -295,14 +301,14 @@ export default function Navbar() {
 
             {/* Saved Favorites Icon */}
             <Link
-              href="/dashboard"
+              href={userRole === "AGENT" ? "/crm" : "/dashboard"}
               className="p-2 text-slate-600 dark:text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
               title="Saved Properties"
             >
               <Heart className="w-5 h-5" />
             </Link>
 
-            {/* Enhanced Dual-Mode Theme Switcher Button */}
+            {/* Dual-Mode Theme Switcher Button */}
             <button
               onClick={toggleTheme}
               className="flex items-center space-x-1.5 px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition cursor-pointer border border-slate-200 dark:border-slate-700 text-xs font-bold"
@@ -321,7 +327,7 @@ export default function Navbar() {
               )}
             </button>
 
-            {/* Profile & Account Menu Dropdown */}
+            {/* Role-tailored Profile & Account Menu Dropdown */}
             <div className="relative" ref={profileRef}>
               <button 
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
@@ -334,35 +340,95 @@ export default function Navbar() {
               </button>
 
               {isProfileOpen && (
-                <div className="absolute right-0 top-full mt-2 w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150 text-slate-800 dark:text-white space-y-1">
-                  <Link
-                    href="/dashboard"
-                    onClick={() => setIsProfileOpen(false)}
-                    className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                  >
-                    My Dashboard
-                  </Link>
-                  <Link
-                    href="/dashboard"
-                    onClick={() => setIsProfileOpen(false)}
-                    className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                  >
-                    Shortlisted Listings
-                  </Link>
-                  <Link
-                    href="/dashboard"
-                    onClick={() => setIsProfileOpen(false)}
-                    className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                  >
-                    Contacted Properties
-                  </Link>
-                  <Link
-                    href="/requirements"
-                    onClick={() => setIsProfileOpen(false)}
-                    className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                  >
-                    Post Requirement
-                  </Link>
+                <div className="absolute right-0 top-full mt-2 w-60 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150 text-slate-800 dark:text-white space-y-1">
+                  
+                  {/* ROLE CUSTOMIZED PROFILE MENU ITEMS */}
+                  {userRole === "AGENT" ? (
+                    <>
+                      <div className="px-3.5 py-1.5 border-b border-slate-100 dark:border-slate-800 mb-1">
+                        <span className="text-[10px] font-black uppercase text-teal-600 dark:text-teal-400 tracking-wider">Agent Workspace</span>
+                        <span className="block text-xs font-extrabold truncate">{session?.user?.name || "RERA Channel Partner"}</span>
+                      </div>
+                      <Link
+                        href="/crm"
+                        onClick={() => setIsProfileOpen(false)}
+                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
+                      >
+                        Agent Lead CRM Dashboard
+                      </Link>
+                      <Link
+                        href="/crm"
+                        onClick={() => setIsProfileOpen(false)}
+                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
+                      >
+                        Commission Payout Tracker
+                      </Link>
+                      <Link
+                        href="/crm"
+                        onClick={() => setIsProfileOpen(false)}
+                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
+                      >
+                        Client Marketing Campaigns
+                      </Link>
+                    </>
+                  ) : userRole === "BUILDER" || userRole === "ADMIN" ? (
+                    <>
+                      <div className="px-3.5 py-1.5 border-b border-slate-100 dark:border-slate-800 mb-1">
+                        <span className="text-[10px] font-black uppercase text-teal-600 dark:text-teal-400 tracking-wider">Developer Account</span>
+                        <span className="block text-xs font-extrabold truncate">{session?.user?.name || "Builder Admin"}</span>
+                      </div>
+                      <Link
+                        href="/builder"
+                        onClick={() => setIsProfileOpen(false)}
+                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
+                      >
+                        Builder Unit Allocations
+                      </Link>
+                      <Link
+                        href="/dashboard"
+                        onClick={() => setIsProfileOpen(false)}
+                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
+                      >
+                        Manage Property Listings
+                      </Link>
+                      <Link
+                        href="/post-property"
+                        onClick={() => setIsProfileOpen(false)}
+                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
+                      >
+                        Post New Property
+                      </Link>
+                    </>
+                  ) : (
+                    <>
+                      <div className="px-3.5 py-1.5 border-b border-slate-100 dark:border-slate-800 mb-1">
+                        <span className="text-[10px] font-black uppercase text-teal-600 dark:text-teal-400 tracking-wider">Buyer Account</span>
+                        <span className="block text-xs font-extrabold truncate">{session?.user?.name || "Verified Buyer"}</span>
+                      </div>
+                      <Link
+                        href="/dashboard"
+                        onClick={() => setIsProfileOpen(false)}
+                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
+                      >
+                        My Saved Listings
+                      </Link>
+                      <Link
+                        href="/dashboard"
+                        onClick={() => setIsProfileOpen(false)}
+                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
+                      >
+                        Contacted Properties
+                      </Link>
+                      <Link
+                        href="/requirements"
+                        onClick={() => setIsProfileOpen(false)}
+                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
+                      >
+                        Post Buyer Requirement
+                      </Link>
+                    </>
+                  )}
+
                   <div className="border-t border-slate-100 dark:border-slate-800 pt-1 mt-1">
                     {session ? (
                       <button
@@ -385,17 +451,35 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* Single Primary Action CTA: Post Property Button */}
-            <Link
-              href="/post-property"
-              className="inline-flex items-center space-x-1.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow-sm hover:shadow transition-all"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Post Property</span>
-              <span className="bg-white/20 text-[9px] font-black uppercase px-1.5 py-0.5 rounded ml-1">
-                Free
-              </span>
-            </Link>
+            {/* ROLE TAILORED TOP HEADER ACTION BUTTON */}
+            {userRole === "AGENT" ? (
+              <Link
+                href="/crm"
+                className="inline-flex items-center space-x-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow-sm hover:shadow transition-all"
+              >
+                <TrendingUp className="w-4 h-4" />
+                <span>Agent Lead CRM</span>
+              </Link>
+            ) : userRole === "BUILDER" || userRole === "ADMIN" ? (
+              <Link
+                href="/post-property"
+                className="inline-flex items-center space-x-1.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow-sm hover:shadow transition-all"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Post Property</span>
+                <span className="bg-white/20 text-[9px] font-black uppercase px-1.5 py-0.5 rounded ml-1">
+                  Free
+                </span>
+              </Link>
+            ) : (
+              <Link
+                href="/requirements"
+                className="inline-flex items-center space-x-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow-sm hover:shadow transition-all"
+              >
+                <FileText className="w-4 h-4" />
+                <span>Post Requirement</span>
+              </Link>
+            )}
 
           </div>
 
@@ -425,12 +509,18 @@ export default function Navbar() {
           <Link href="/rent" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Rent Properties</Link>
           <Link href="/commercial" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Commercial Space</Link>
           <Link href="/tools" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Calculators & Tools</Link>
-          <Link href="/builders" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Builders & Developers</Link>
-          <Link href="/valuation" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500 flex items-center space-x-1.5">
-            <Sparkles className="w-4 h-4 text-orange-500" />
-            <span>AI Valuation</span>
-          </Link>
-          <Link href="/blog" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Blog & Insights</Link>
+          
+          {userRole === "AGENT" ? (
+            <Link href="/crm" className="text-teal-600 dark:text-teal-400 text-sm font-black flex items-center space-x-1.5">
+              <TrendingUp className="w-4 h-4" />
+              <span>Agent CRM Dashboard</span>
+            </Link>
+          ) : userRole === "BUILDER" || userRole === "ADMIN" ? (
+            <Link href="/builder" className="text-teal-600 dark:text-teal-400 text-sm font-black flex items-center space-x-1.5">
+              <Building2 className="w-4 h-4" />
+              <span>Builder Allocations</span>
+            </Link>
+          ) : null}
 
           <div className="border-t border-slate-200 dark:border-slate-800 pt-3 flex flex-col space-y-2">
             {session ? (
@@ -446,9 +536,6 @@ export default function Navbar() {
                 <Button variant="primary" className="w-full text-xs font-bold py-2">Sign In / Register</Button>
               </Link>
             )}
-            <Link href="/post-property" className="w-full">
-              <Button variant="accent" className="w-full text-xs font-bold py-2">Post Property For Free</Button>
-            </Link>
           </div>
         </div>
       )}
