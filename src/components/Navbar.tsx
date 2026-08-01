@@ -23,7 +23,8 @@ import {
   LayoutDashboard,
   ShieldCheck,
   Send,
-  ClipboardList
+  ClipboardList,
+  MessageSquare
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Logo } from "./Logo";
@@ -98,6 +99,7 @@ export default function Navbar() {
       { label: "Industrial Land", href: "/land" }
     ],
     explore: [
+      { label: "Deal Chat & Commission Negotiator", href: "/messages", icon: MessageSquare },
       { label: "Buyer Requirements Board", href: "/requirements/board", icon: ClipboardList },
       { label: "Builders & Developers", href: "/builders", icon: Building2 },
       { label: "Verified Agents", href: "/builders", icon: Users },
@@ -239,6 +241,16 @@ export default function Navbar() {
           {/* Right Action Group */}
           <div className="hidden lg:flex items-center space-x-3">
             
+            {/* Direct Deal Messages Icon Button */}
+            <Link
+              href="/messages"
+              className="p-2 text-slate-600 dark:text-slate-400 hover:text-teal-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition relative"
+              title="Deal Chatroom & Commission Negotiator"
+            >
+              <MessageSquare className="w-5 h-5" />
+              <span className="absolute top-1 right-1 w-2 h-2 bg-orange-500 rounded-full animate-ping" />
+            </Link>
+
             {/* DIRECT TOOLS PAGE & CALCULATOR DROPDOWN */}
             <div
               className="relative"
@@ -359,6 +371,14 @@ export default function Navbar() {
                         Agent CRM Dashboard
                       </Link>
                       <Link
+                        href="/messages"
+                        onClick={() => setIsProfileOpen(false)}
+                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition flex items-center justify-between"
+                      >
+                        <span>Deal Chat & Commission Negotiator</span>
+                        <span className="bg-orange-500 text-white text-[9px] font-black px-1.5 rounded">Live</span>
+                      </Link>
+                      <Link
                         href="/requirements/board"
                         onClick={() => setIsProfileOpen(false)}
                         className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
@@ -394,6 +414,14 @@ export default function Navbar() {
                         <span className="block text-xs font-extrabold truncate">{session?.user?.name || "Builder Admin"}</span>
                       </div>
                       <Link
+                        href="/messages"
+                        onClick={() => setIsProfileOpen(false)}
+                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition flex items-center justify-between"
+                      >
+                        <span>Agent Chat & Commission Agreements</span>
+                        <span className="bg-orange-500 text-white text-[9px] font-black px-1.5 rounded">Live</span>
+                      </Link>
+                      <Link
                         href="/requirements/board"
                         onClick={() => setIsProfileOpen(false)}
                         className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
@@ -428,6 +456,13 @@ export default function Navbar() {
                         <span className="text-[10px] font-black uppercase text-teal-600 dark:text-teal-400 tracking-wider">Buyer Account</span>
                         <span className="block text-xs font-extrabold truncate">{session?.user?.name || "Verified Buyer"}</span>
                       </div>
+                      <Link
+                        href="/messages"
+                        onClick={() => setIsProfileOpen(false)}
+                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
+                      >
+                        Assigned Agent Chatroom
+                      </Link>
                       <Link
                         href="/dashboard"
                         onClick={() => setIsProfileOpen(false)}
@@ -540,6 +575,7 @@ export default function Navbar() {
           <Link href="/buy" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Buy Properties</Link>
           <Link href="/rent" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Rent Properties</Link>
           <Link href="/commercial" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Commercial Space</Link>
+          <Link href="/messages" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Deal Chat & Commission Negotiator</Link>
           <Link href="/requirements/board" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Buyer Requirements Board</Link>
           <Link href="/tools" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Calculators & Tools</Link>
           

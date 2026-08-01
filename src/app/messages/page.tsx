@@ -1,269 +1,511 @@
 "use client";
 
-import React, { useState } from "react";
-import { Send, Calendar, User, UserCheck, MessageSquare, Clock, CheckCircle, X } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { useSession } from "next-auth/react";
+import { 
+  MessageSquare, Send, CheckCircle2, DollarSign, Building2, User, 
+  ShieldCheck, Phone, FileText, Lock, Clock, Plus, Sparkles, ChevronRight, Award
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-interface Chat {
+interface ChatMessage {
   id: number;
-  name: string;
-  role: string;
-  avatar: string;
-  lastMessage: string;
-  messages: { sender: "user" | "other"; text: string; time: string }[];
+  sender: "AGENT" | "BUILDER" | "BUYER";
+  senderName: string;
+  text: string;
+  time: string;
+  type?: "TEXT" | "COMMISSION_PROPOSAL" | "COMMISSION_LOCKED";
+  proposalData?: {
+    propertyName: string;
+    rate: string;
+    amount: string;
+    status: "PENDING" | "ACCEPTED";
+  };
 }
 
-export default function MessagesPage() {
-  const [chats, setChats] = useState<Chat[]>([
+interface ChatChannel {
+  id: string;
+  title: string;
+  participantType: "BUILDER" | "BUYER";
+  participantName: string;
+  propertyName: string;
+  lastMessage: string;
+  lastTime: string;
+  commissionStatus: "LOCKED" | "NEGOTIATING" | "NOT_SET";
+  agreedRate?: string;
+  agreedAmount?: string;
+  messages: ChatMessage[];
+}
+
+export default function ChatroomPage() {
+  const { data: session } = useSession();
+  const userRole = (session?.user as any)?.role || "AGENT";
+  const userName = session?.user?.name || "RERA Channel Partner";
+
+  const [channels, setChannels] = useState<ChatChannel[]>([
     {
-      id: 1,
-      name: "Sun Buildcon Developer",
-      role: "BUILDER",
-      avatar: "S",
-      lastMessage: "Hi, sure! We can arrange a site visit for Sun Sky villas this Saturday.",
+      id: "chan-builder-1",
+      title: "Adani Realty (Shaligram Bopal)",
+      participantType: "BUILDER",
+      participantName: "Adani Realty Developer Team",
+      propertyName: "Shaligram 3 BHK Bopal (₹ 85.00 Lac)",
+      lastMessage: "Commission agreement set to 2.5% (₹ 2,12,500). Please verify.",
+      lastTime: "10:42 AM",
+      commissionStatus: "NEGOTIATING",
+      agreedRate: "2.5%",
+      agreedAmount: "₹ 2,12,500",
       messages: [
-        { sender: "other", text: "Hello! Thank you for inquiring about Sun Sky villas.", time: "10:30 AM" },
-        { sender: "user", text: "Hi, is it possible to schedule a site visit this week?", time: "10:32 AM" },
-        { sender: "other", text: "Hi, sure! We can arrange a site visit for Sun Sky villas this Saturday.", time: "10:35 AM" }
+        {
+          id: 1,
+          sender: "BUILDER",
+          senderName: "Adani Realty Developer Team",
+          text: "Welcome to Shaligram Bopal mandate channel. We offer 2.0% standard broker payout.",
+          time: "10:15 AM"
+        },
+        {
+          id: 2,
+          sender: "AGENT",
+          senderName: userName,
+          text: "Hi! We have 2 qualified buyers seeking 3 BHK on 5th floor. Since decision is immediate, can we lock 2.5% co-brokerage?",
+          time: "10:30 AM"
+        },
+        {
+          id: 3,
+          sender: "BUILDER",
+          senderName: "Adani Realty Developer Team",
+          text: "Agreed for immediate token closure! I have generated the 2.5% Commission Agreement proposal below.",
+          time: "10:40 AM"
+        },
+        {
+          id: 4,
+          sender: "BUILDER",
+          senderName: "Adani Realty Developer Team",
+          text: "Commission Agreement Proposal",
+          time: "10:42 AM",
+          type: "COMMISSION_PROPOSAL",
+          proposalData: {
+            propertyName: "Shaligram 3 BHK Bopal",
+            rate: "2.5%",
+            amount: "₹ 2,12,500",
+            status: "PENDING"
+          }
+        }
       ]
     },
     {
-      id: 2,
-      name: "Kishore Patel (Agent)",
-      role: "AGENT",
-      avatar: "K",
-      lastMessage: "I'll share the floor plan PDF with RERA certificates directly over WhatsApp.",
+      id: "chan-buyer-1",
+      title: "Amit Shah (Buyer Lead)",
+      participantType: "BUYER",
+      participantName: "Amit Shah",
+      propertyName: "Shaligram 3 BHK Bopal",
+      lastMessage: "Can we schedule site visit for this Sunday morning at 11 AM?",
+      lastTime: "Yesterday",
+      commissionStatus: "LOCKED",
+      agreedRate: "2.0%",
+      agreedAmount: "₹ 1,70,000",
       messages: [
-        { sender: "user", text: "Hi Kishore, do you have the layout diagrams for Bopal Residency?", time: "Yesterday" },
-        { sender: "other", text: "I'll share the floor plan PDF with RERA certificates directly over WhatsApp.", time: "Yesterday" }
+        {
+          id: 101,
+          sender: "AGENT",
+          senderName: userName,
+          text: "Hello Amit! I am your assigned RERA Channel Partner on EstateNest. I have shortlisted 3 BHK ready apartments in Bopal matching your ₹ 85L budget.",
+          time: "Yesterday 04:00 PM"
+        },
+        {
+          id: 102,
+          sender: "BUYER",
+          senderName: "Amit Shah",
+          text: "Can we schedule site visit for this Sunday morning at 11 AM?",
+          time: "Yesterday 06:15 PM"
+        }
       ]
     },
     {
-      id: 3,
-      name: "Neeta Shah (Owner)",
-      role: "OWNER",
-      avatar: "N",
-      lastMessage: "The apartment is ready to occupy. Maintenance is ₹2,000.",
+      id: "chan-builder-2",
+      title: "Sun Builders (Luxury Villas)",
+      participantType: "BUILDER",
+      participantName: "Sun Builders Sales Desk",
+      propertyName: "Sun Sky Villas Gota (₹ 1.85 Cr)",
+      lastMessage: "Commission Terms Locked at 3.0% (₹ 5,55,000)",
+      lastTime: "2 days ago",
+      commissionStatus: "LOCKED",
+      agreedRate: "3.0%",
+      agreedAmount: "₹ 5,55,000",
       messages: [
-        { sender: "other", text: "The apartment is ready to occupy. Maintenance is ₹2,000.", time: "2 days ago" }
+        {
+          id: 201,
+          sender: "BUILDER",
+          senderName: "Sun Builders Sales Desk",
+          text: "Official Mandate Agreement: 3.0% Commission for all closed luxury villa sales in Gota.",
+          time: "2 days ago",
+          type: "COMMISSION_LOCKED",
+          proposalData: {
+            propertyName: "Sun Sky Luxury Villas Gota",
+            rate: "3.0%",
+            amount: "₹ 5,55,000",
+            status: "ACCEPTED"
+          }
+        }
       ]
     }
   ]);
 
-  const [activeChatId, setActiveChatId] = useState(1);
-  const [typedMessage, setTypedMessage] = useState("");
-  
-  // Appointment Scheduler states
-  const [showScheduler, setShowScheduler] = useState(false);
-  const [visitDate, setVisitDate] = useState("");
-  const [visitTime, setVisitTime] = useState("");
-  const [schedulerSuccess, setSchedulerSuccess] = useState(false);
+  const [activeChannelId, setActiveChannelId] = useState<string>("chan-builder-1");
+  const [inputText, setInputText] = useState("");
+  const [showProposalModal, setShowProposalModal] = useState(false);
 
-  const activeChat = chats.find(c => c.id === activeChatId) || chats[0];
+  // Commission Negotiator Form
+  const [proposalRate, setProposalRate] = useState("2.5");
+  const [proposalAmount, setProposalAmount] = useState("212500");
+
+  const activeChannel = channels.find(c => c.id === activeChannelId) || channels[0];
 
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!typedMessage.trim()) return;
+    if (!inputText.trim()) return;
 
-    setChats(prev => prev.map(chat => {
-      if (chat.id === activeChatId) {
+    const newMsg: ChatMessage = {
+      id: Date.now(),
+      sender: userRole === "BUILDER" ? "BUILDER" : userRole === "BUYER" ? "BUYER" : "AGENT",
+      senderName: userName,
+      text: inputText,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    };
+
+    setChannels(prev => prev.map(c => {
+      if (c.id === activeChannelId) {
         return {
-          ...chat,
-          lastMessage: typedMessage,
-          messages: [
-            ...chat.messages,
-            { sender: "user", text: typedMessage, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }
-          ]
+          ...c,
+          lastMessage: inputText,
+          lastTime: "Just now",
+          messages: [...c.messages, newMsg]
         };
       }
-      return chat;
+      return c;
     }));
-    setTypedMessage("");
+
+    setInputText("");
   };
 
-  const handleScheduleVisit = (e: React.FormEvent) => {
+  const handleProposeCommission = (e: React.FormEvent) => {
     e.preventDefault();
-    setSchedulerSuccess(true);
-    
-    // Save to appointments in localStorage
-    const appts = JSON.parse(localStorage.getItem("appointments") || "[]");
-    appts.push({
-      id: Date.now(),
-      property: "Sun Sky Villas",
-      builder: activeChat.name,
-      time: `${visitDate} at ${visitTime}`,
-      status: "Confirmed"
-    });
-    localStorage.setItem("appointments", JSON.stringify(appts));
+    const rateNum = Number(proposalRate);
+    const amountFormatted = `₹ ${Number(proposalAmount).toLocaleString('en-IN')}`;
 
-    setTimeout(() => {
-      setSchedulerSuccess(false);
-      setShowScheduler(false);
-      setVisitDate("");
-      setVisitTime("");
-    }, 2000);
+    const newProposalMsg: ChatMessage = {
+      id: Date.now(),
+      sender: userRole === "BUILDER" ? "BUILDER" : "AGENT",
+      senderName: userName,
+      text: `Proposed Commission Terms: ${rateNum}% (${amountFormatted})`,
+      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      type: "COMMISSION_PROPOSAL",
+      proposalData: {
+        propertyName: activeChannel.propertyName,
+        rate: `${rateNum}%`,
+        amount: amountFormatted,
+        status: "PENDING"
+      }
+    };
+
+    setChannels(prev => prev.map(c => {
+      if (c.id === activeChannelId) {
+        return {
+          ...c,
+          commissionStatus: "NEGOTIATING",
+          agreedRate: `${rateNum}%`,
+          agreedAmount: amountFormatted,
+          lastMessage: `Commission proposal: ${rateNum}% (${amountFormatted})`,
+          lastTime: "Just now",
+          messages: [...c.messages, newProposalMsg]
+        };
+      }
+      return c;
+    }));
+
+    setShowProposalModal(false);
+  };
+
+  const handleAcceptProposal = (msgId: number) => {
+    setChannels(prev => prev.map(c => {
+      if (c.id === activeChannelId) {
+        const updatedMsgs = c.messages.map(m => {
+          if (m.id === msgId && m.proposalData) {
+            return {
+              ...m,
+              type: "COMMISSION_LOCKED" as const,
+              proposalData: { ...m.proposalData, status: "ACCEPTED" as const }
+            };
+          }
+          return m;
+        });
+
+        const proposal = c.messages.find(m => m.id === msgId)?.proposalData;
+
+        return {
+          ...c,
+          commissionStatus: "LOCKED" as const,
+          agreedRate: proposal?.rate || c.agreedRate,
+          agreedAmount: proposal?.amount || c.agreedAmount,
+          lastMessage: `Commission Terms Locked at ${proposal?.rate || c.agreedRate} (${proposal?.amount || c.agreedAmount})`,
+          lastTime: "Just now",
+          messages: updatedMsgs
+        };
+      }
+      return c;
+    }));
+
+    alert("Commission Agreement Locked! Terms updated in CRM & Builder Payout Ledger.");
   };
 
   return (
-    <div className="bg-slate-50 dark:bg-slate-950 min-h-screen py-10 text-white relative flex flex-col justify-center">
-      
-      {/* Background glow graphics */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute top-1/4 left-1/4 w-[400px] h-[400px] rounded-full bg-blue-600/5 blur-[120px]" />
-      </div>
-
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full h-[650px] grid grid-cols-1 md:grid-cols-12 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden bg-white dark:bg-slate-900 shadow-2xl relative z-10">
+    <div className="bg-slate-50 dark:bg-slate-950 min-h-screen py-8 text-slate-900 dark:text-white font-sans transition-colors duration-250">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
         
-        {/* Conversations Sidebar on Left */}
-        <div className="md:col-span-4 border-r border-slate-200 dark:border-slate-800 flex flex-col h-full bg-slate-900/60">
-          <div className="p-5 border-b border-slate-200 dark:border-slate-800">
-            <h1 className="text-lg font-extrabold text-slate-900 dark:text-white tracking-tight font-display">Inquiries Messages</h1>
-            <p className="text-[10px] text-slate-600 dark:text-slate-400 font-bold uppercase mt-0.5">Zero Brokerage direct logs</p>
+        {/* Header Bar */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-3xl shadow-xl">
+          <div>
+            <span className="text-teal-600 dark:text-teal-400 font-extrabold text-xs uppercase tracking-widest px-3 py-1 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 rounded-full inline-block">
+              Deal Chatroom & Commission Negotiator
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white font-display mt-1">
+              Live Agent ↔ Builder ↔ Buyer Deal Rooms
+            </h1>
           </div>
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-850/40">
-            {chats.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => setActiveChatId(c.id)}
-                className={`w-full p-4 text-left hover:bg-slate-850/20 transition flex items-start space-x-3 cursor-pointer ${
-                  activeChatId === c.id ? "bg-slate-850/30" : ""
-                }`}
-              >
-                <div className="w-10 h-10 rounded-xl bg-blue-600/10 border border-blue-500/20 text-blue-500 flex items-center justify-center font-extrabold uppercase">
-                  {c.avatar}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex justify-between items-baseline mb-1">
-                    <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate">{c.name}</h4>
-                    <span className="text-[9px] bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">
-                      {c.role}
-                    </span>
-                  </div>
-                  <p className="text-slate-450 text-xs truncate font-medium">{c.lastMessage}</p>
-                </div>
-              </button>
-            ))}
+
+          <div className="flex items-center space-x-3">
+            <Link href="/crm">
+              <Button variant="outline" className="text-xs font-bold border-slate-300 dark:border-slate-800">
+                Return to CRM Dashboard
+              </Button>
+            </Link>
           </div>
         </div>
 
-        {/* Chat message panel on Right */}
-        <div className="md:col-span-8 flex flex-col h-full bg-slate-950/30">
+        {/* CHATROOM MAIN VIEW (2 COLUMNS) */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[650px]">
           
-          {/* Active Chat Header */}
-          <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-900/40">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-600/10 border border-blue-500/20 text-blue-500 flex items-center justify-center font-extrabold">
-                {activeChat.avatar}
-              </div>
-              <div>
-                <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white tracking-tight">{activeChat.name}</h4>
-                <span className="text-[9px] text-slate-600 dark:text-slate-400 font-bold uppercase">{activeChat.role} • Verified Contact</span>
-              </div>
-            </div>
+          {/* Left Column: Channels List */}
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 flex flex-col space-y-3 shadow-xl overflow-y-auto">
+            <h3 className="font-extrabold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2 pt-2 border-b border-slate-100 dark:border-slate-800 pb-2">
+              Active Deal Channels ({channels.length})
+            </h3>
 
-            <Button
-              variant="outline"
-              size="sm"
-              className="space-x-2 flex items-center"
-              onClick={() => setShowScheduler(true)}
-            >
-              <Calendar className="w-4 h-4" />
-              <span>Book Site Visit</span>
-            </Button>
-          </div>
+            {channels.map(chan => {
+              const isSel = chan.id === activeChannelId;
 
-          {/* Messages list feed */}
-          <div className="flex-1 p-5 overflow-y-auto space-y-4">
-            {activeChat.messages.map((m, idx) => {
-              const isUser = m.sender === "user";
               return (
-                <div 
-                  key={idx} 
-                  className={`flex ${isUser ? "justify-end" : "justify-start"}`}
+                <div
+                  key={chan.id}
+                  onClick={() => setActiveChannelId(chan.id)}
+                  className={`p-3.5 rounded-2xl cursor-pointer border transition-all ${
+                    isSel 
+                      ? "bg-teal-50/80 dark:bg-teal-950/50 border-teal-500 shadow-md" 
+                      : "bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-teal-300"
+                  }`}
                 >
-                  <div className={`max-w-md rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-medium leading-relaxed ${
-                    isUser 
-                      ? "bg-blue-600 text-white shadow shadow-blue-500/10 rounded-tr-none" 
-                      : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-200 rounded-tl-none"
-                  }`}>
-                    <p>{m.text}</p>
-                    <span className="text-[9px] text-slate-600 dark:text-slate-400 block text-right mt-1 font-bold">{m.time}</span>
+                  <div className="flex justify-between items-start">
+                    <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                      chan.participantType === "BUILDER" 
+                        ? "bg-orange-50 dark:bg-orange-950/60 border-orange-200 dark:border-orange-800 text-orange-600 dark:text-orange-400"
+                        : "bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400"
+                    }`}>
+                      {chan.participantType === "BUILDER" ? "Agent ↔ Builder Mandate" : "Agent ↔ Buyer Client"}
+                    </span>
+                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">{chan.lastTime}</span>
+                  </div>
+
+                  <div className="mt-2 space-y-0.5">
+                    <h4 className="font-black text-sm text-slate-900 dark:text-white font-display truncate">{chan.title}</h4>
+                    <p className="text-xs text-teal-600 dark:text-teal-400 font-bold truncate">{chan.propertyName}</p>
+                  </div>
+
+                  <div className="mt-2 pt-2 border-t border-slate-200/60 dark:border-slate-800 flex justify-between items-center text-[10px] font-bold">
+                    <span className="text-slate-600 dark:text-slate-400 truncate max-w-[150px]">{chan.lastMessage}</span>
+                    <span className={`px-2 py-0.5 rounded font-black ${
+                      chan.commissionStatus === "LOCKED" 
+                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" 
+                        : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+                    }`}>
+                      {chan.commissionStatus === "LOCKED" ? `Locked (${chan.agreedRate})` : "Negotiating"}
+                    </span>
                   </div>
                 </div>
               );
             })}
           </div>
 
-          {/* Typing inputs footer */}
-          <form onSubmit={handleSendMessage} className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center space-x-3 bg-slate-900/20">
-            <input
-              type="text"
-              value={typedMessage}
-              onChange={(e) => setTypedMessage(e.target.value)}
-              className="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-white rounded-xl px-4 py-2.5 text-xs sm:text-sm outline-none focus:border-blue-600 transition font-semibold placeholder:text-slate-700"
-              placeholder="Type message directly to seller..."
-            />
-            <Button type="submit" variant="primary" className="p-2.5 rounded-xl flex items-center justify-center">
-              <Send className="w-4.5 h-4.5" />
-            </Button>
-          </form>
+          {/* Right Column: Live Chat Messages Area & Commission Lock */}
+          <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl flex flex-col shadow-xl overflow-hidden">
+            
+            {/* Channel Top Status Header */}
+            <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+              <div>
+                <div className="flex items-center space-x-2">
+                  <h3 className="font-black text-base text-slate-900 dark:text-white font-display">{activeChannel.title}</h3>
+                  <span className="text-xs text-slate-400">•</span>
+                  <span className="text-xs text-teal-600 dark:text-teal-400 font-bold">{activeChannel.propertyName}</span>
+                </div>
+                <p className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-0.5">
+                  Participant: <span className="font-bold text-slate-900 dark:text-white">{activeChannel.participantName}</span>
+                </p>
+              </div>
+
+              {/* Commission Lock / Propose Button */}
+              <div className="flex items-center space-x-2 w-full sm:w-auto justify-end">
+                {activeChannel.commissionStatus === "LOCKED" ? (
+                  <div className="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 px-3 py-1.5 rounded-xl text-xs font-black text-emerald-700 dark:text-emerald-300 flex items-center space-x-1.5">
+                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                    <span>Commission Terms Locked ({activeChannel.agreedRate} • {activeChannel.agreedAmount})</span>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setShowProposalModal(true)}
+                    className="bg-orange-500 hover:bg-orange-600 text-white font-black text-xs py-2 px-3.5 rounded-xl shadow transition flex items-center space-x-1.5 cursor-pointer"
+                  >
+                    <DollarSign className="w-4 h-4" />
+                    <span>Propose Commission Terms</span>
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* Chat Messages Stream */}
+            <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 bg-slate-100/40 dark:bg-slate-950/40">
+              {activeChannel.messages.map((msg) => {
+                const isMe = (userRole === "BUILDER" && msg.sender === "BUILDER") || 
+                             (userRole === "AGENT" && msg.sender === "AGENT") || 
+                             (userRole === "BUYER" && msg.sender === "BUYER");
+
+                if (msg.type === "COMMISSION_PROPOSAL" || msg.type === "COMMISSION_LOCKED") {
+                  const isAccepted = msg.type === "COMMISSION_LOCKED" || msg.proposalData?.status === "ACCEPTED";
+
+                  return (
+                    <div key={msg.id} className="max-w-md mx-auto my-4 bg-white dark:bg-slate-900 border-2 border-orange-500/40 dark:border-orange-500/40 p-5 rounded-3xl shadow-xl space-y-3">
+                      <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-2">
+                        <span className="text-[10px] font-black uppercase text-orange-600 dark:text-orange-400 flex items-center space-x-1">
+                          <Award className="w-3.5 h-3.5" />
+                          <span>Formal Commission Agreement Proposal</span>
+                        </span>
+                        <span className="text-[10px] font-bold text-slate-400">{msg.time}</span>
+                      </div>
+
+                      <div className="space-y-1">
+                        <h4 className="font-extrabold text-sm text-slate-900 dark:text-white">{msg.proposalData?.propertyName}</h4>
+                        <div className="grid grid-cols-2 gap-2 pt-1 text-xs font-bold">
+                          <div className="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <span className="text-[10px] text-slate-400 block uppercase">Agreed Rate</span>
+                            <span className="text-orange-600 dark:text-orange-400 font-black text-sm">{msg.proposalData?.rate}</span>
+                          </div>
+                          <div className="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
+                            <span className="text-[10px] text-slate-400 block uppercase">Payout Value</span>
+                            <span className="text-emerald-600 dark:text-emerald-400 font-black text-sm">{msg.proposalData?.amount}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {isAccepted ? (
+                        <div className="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 p-2.5 rounded-xl text-center text-xs font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center justify-center space-x-1.5">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                          <span>Agreement Terms Accepted & Locked</span>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => handleAcceptProposal(msg.id)}
+                          className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow cursor-pointer transition"
+                        >
+                          Accept & Lock Commission Terms
+                        </button>
+                      )}
+                    </div>
+                  );
+                }
+
+                return (
+                  <div key={msg.id} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
+                    <span className="text-[10px] font-bold text-slate-500 mb-1 px-1">
+                      {msg.senderName} • {msg.time}
+                    </span>
+                    <div className={`p-3.5 rounded-2xl max-w-sm text-xs font-semibold leading-relaxed shadow-sm ${
+                      isMe 
+                        ? "bg-teal-600 text-white rounded-tr-none" 
+                        : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white rounded-tl-none"
+                    }`}>
+                      {msg.text}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Bottom Message Input Bar */}
+            <form onSubmit={handleSendMessage} className="p-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center space-x-3">
+              <input
+                type="text"
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+                placeholder="Type message, site visit dates, or commission terms..."
+                className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-xs font-semibold rounded-xl px-4 py-3 outline-none focus:border-teal-600"
+              />
+              <button
+                type="submit"
+                className="bg-teal-600 hover:bg-teal-700 text-white p-3 rounded-xl shadow cursor-pointer transition"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </form>
+
+          </div>
 
         </div>
 
       </div>
 
-      {/* Appointment Scheduler modal */}
-      {showScheduler && (
+      {/* PROPOSE COMMISSION MODAL */}
+      {showProposalModal && (
         <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 max-w-md w-full relative">
-            <button 
-              onClick={() => setShowScheduler(false)}
-              className="absolute top-6 right-6 text-slate-600 dark:text-slate-400 hover:text-white cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            <h3 className="font-extrabold text-lg sm:text-xl text-slate-900 dark:text-white font-display mb-2">Book Site Visit Appointment</h3>
-            <p className="text-slate-450 text-xs font-semibold mb-6">
-              Schedule a secure direct inspection meeting with <span className="text-slate-900 dark:text-white font-bold">{activeChat.name}</span>.
-            </p>
-
-            {schedulerSuccess ? (
-              <div className="py-6 text-center space-y-4">
-                <div className="w-14 h-14 bg-blue-600/20 text-blue-500 rounded-full flex items-center justify-center mx-auto shadow">
-                  <CheckCircle className="w-8 h-8" />
-                </div>
-                <h4 className="font-extrabold text-slate-900 dark:text-white text-base">Appointment Booked!</h4>
-                <p className="text-slate-455 text-xs font-medium">Your site visit has been scheduled. View details inside Dashboard panel.</p>
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-6 animate-in fade-in zoom-in-95">
+            <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-3">
+              <div>
+                <h3 className="font-extrabold text-base text-slate-900 dark:text-white uppercase font-display">Propose Property Commission</h3>
+                <span className="text-[11px] text-teal-600 dark:text-teal-400 font-bold block">{activeChannel.propertyName}</span>
               </div>
-            ) : (
-              <form onSubmit={handleScheduleVisit} className="space-y-4">
-                <div className="space-y-1.5">
-                  <label className="block text-slate-600 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider">Select Date</label>
-                  <input
-                    type="date"
-                    required
-                    value={visitDate}
-                    onChange={(e) => setVisitDate(e.target.value)}
-                    className="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-white rounded-xl px-4 py-2.5 text-xs sm:text-sm outline-none focus:border-blue-600 transition"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="block text-slate-600 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider">Select Time</label>
-                  <input
-                    type="time"
-                    required
-                    value={visitTime}
-                    onChange={(e) => setVisitTime(e.target.value)}
-                    className="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-white rounded-xl px-4 py-2.5 text-xs sm:text-sm outline-none focus:border-blue-600 transition"
-                  />
-                </div>
-                <Button type="submit" variant="accent" className="w-full mt-6">
-                  Schedule Site Visit
-                </Button>
-              </form>
-            )}
+              <button onClick={() => setShowProposalModal(false)} className="text-slate-500 hover:text-slate-900 dark:hover:text-white font-black text-lg">✕</button>
+            </div>
 
+            <form onSubmit={handleProposeCommission} className="space-y-4">
+              <div className="space-y-1">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">Agreed Commission Rate (%) *</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  required
+                  value={proposalRate}
+                  onChange={(e) => setProposalRate(e.target.value)}
+                  placeholder="e.g. 2.5"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-xs font-semibold rounded-xl px-4 py-3 outline-none focus:border-teal-600"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">Estimated Payout Amount (INR) *</label>
+                <input
+                  type="number"
+                  required
+                  value={proposalAmount}
+                  onChange={(e) => setProposalAmount(e.target.value)}
+                  placeholder="e.g. 212500"
+                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-xs font-semibold rounded-xl px-4 py-3 outline-none focus:border-teal-600"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs uppercase py-3.5 rounded-xl transition shadow-lg cursor-pointer"
+              >
+                Send Formal Commission Proposal
+              </button>
+            </form>
           </div>
         </div>
       )}
