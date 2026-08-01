@@ -105,18 +105,19 @@ export default function HomePage() {
         <div className="relative z-10 max-w-5xl mx-auto text-center space-y-6">
           
           {/* Top Pill Header */}
-          <div className="inline-flex items-center space-x-2.5 bg-teal-100 dark:bg-slate-900/90 border border-teal-300 dark:border-teal-500/30 px-4 py-1.5 rounded-full shadow-md backdrop-blur-md">
+          <div className="inline-flex items-center space-x-2.5 bg-teal-100 dark:bg-slate-900/90 border border-teal-300 dark:border-teal-500/30 px-4.5 py-1.5 rounded-full shadow-md backdrop-blur-md">
             <span className="w-2.5 h-2.5 rounded-full bg-teal-600 dark:bg-teal-400 animate-ping" />
-            <span className="text-xs font-black text-teal-800 dark:text-teal-300 tracking-wider uppercase">
-              AHMEDABAD & GANDHINAGAR #1 PROPERTY PORTAL
+            <span className="text-xs font-black text-teal-800 dark:text-teal-300 tracking-widest uppercase">
+              GUJARAT&apos;S PREMIER DIRECT REAL ESTATE MARKETPLACE
             </span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight font-display leading-tight text-slate-900 dark:text-white">
-            Right Property, <span className="text-teal-600 dark:text-teal-400">Right Now</span>
+            Find Your Dream Property. <br className="hidden sm:block" />
+            <span className="text-teal-600 dark:text-teal-400">Zero Brokerage. Pure Transparency.</span>
           </h1>
           <p className="text-slate-700 dark:text-slate-300 text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed font-bold">
-            Find 100% RERA-verified residential flats, commercial offices, villas, and plots in Ahmedabad & Gandhinagar with zero brokerage.
+            Explore 4,000+ RERA-verified luxury apartments, commercial hubs, villas, and plots directly from builders &amp; verified agents in Ahmedabad &amp; Gandhinagar.
           </p>
 
           {/* Integrated Search Box Console */}

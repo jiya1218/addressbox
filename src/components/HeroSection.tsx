@@ -87,18 +87,18 @@ export default function HeroSection() {
         <div className="space-y-3">
           <div className="inline-flex items-center space-x-2 bg-blue-500/20 border border-blue-500/30 px-4 py-1.5 rounded-full backdrop-blur-md text-blue-300 text-xs font-black uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>Gujarat's #1 Zero Brokerage Proptech Platform</span>
+            <span>GUJARAT&apos;S PREMIER DIRECT REAL ESTATE MARKETPLACE</span>
           </div>
 
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-slate-900 dark:text-white font-display leading-tight">
-            Buy, Sell and Rent Properties in <br className="hidden sm:block" />
+            Find Your Dream Property. <br className="hidden sm:block" />
             <span className="bg-gradient-to-r from-blue-400 via-indigo-300 to-blue-500 bg-clip-text text-transparent">
-              Ahmedabad & Gandhinagar
+              Zero Brokerage. Pure Transparency.
             </span>
           </h1>
 
           <p className="max-w-2xl mx-auto text-slate-700 dark:text-slate-300 text-sm sm:text-base font-semibold leading-relaxed">
-            Right Property, Right Now. Discover verified luxury apartments, commercial hubs, and ROI lands directly from builders.
+            Explore 4,000+ RERA-verified luxury apartments, commercial hubs, villas, and plots directly from builders &amp; verified agents across Ahmedabad &amp; Gandhinagar.
           </p>
         </div>
 
