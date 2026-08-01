@@ -5,15 +5,15 @@ import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { 
-  Mail, Lock, Eye, EyeOff, Loader2, UserCheck, ShieldCheck, 
-  Building2, Briefcase, Key, ArrowRight 
+  Mail, Lock, Eye, EyeOff, Loader2, ShieldCheck, 
+  ArrowRight 
 } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("buyer@estatenest.in");
   const [password, setPassword] = useState("password123");
-  const [role, setRole] = useState<"BUYER" | "SELLER" | "BUILDER" | "AGENT" | "ADMIN">("BUYER");
+  const [role, setRole] = useState<"BUYER" | "BUILDER" | "AGENT" | "ADMIN">("BUYER");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -57,7 +57,7 @@ export default function LoginPage() {
     await executeLogin(email, password, role);
   };
 
-  const handleQuickDemo = (demoEmail: string, demoPass: string, demoRole: "BUYER" | "SELLER" | "BUILDER" | "AGENT" | "ADMIN") => {
+  const handleQuickDemo = (demoEmail: string, demoPass: string, demoRole: "BUYER" | "BUILDER" | "AGENT" | "ADMIN") => {
     setEmail(demoEmail);
     setPassword(demoPass);
     setRole(demoRole);
@@ -78,10 +78,10 @@ export default function LoginPage() {
               </svg>
             </div>
             <span className="font-black text-2xl tracking-tight font-display text-slate-900 dark:text-white">
-              Address<span className="text-teal-600 dark:text-teal-400 font-black">Box</span>
+              Estate<span className="text-teal-600 dark:text-teal-400 font-black">Nest</span>
             </span>
           </Link>
-          <h2 className="text-xl sm:text-2xl font-black font-display tracking-tight text-slate-900 dark:text-slate-900 dark:text-white">Sign In to Dashboard</h2>
+          <h2 className="text-xl sm:text-2xl font-black font-display tracking-tight text-slate-900 dark:text-white">Sign In to Dashboard</h2>
           <p className="text-xs text-slate-600 dark:text-slate-400 font-bold">Access verified listings, developer portals & RERA CRM</p>
         </div>
 
@@ -113,7 +113,7 @@ export default function LoginPage() {
               className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-teal-500 text-left transition flex items-center justify-between group shadow-sm cursor-pointer"
             >
               <div>
-                <span className="font-extrabold text-slate-900 dark:text-white block">2. Builder Portal</span>
+                <span className="font-extrabold text-slate-900 dark:text-white block">2. Builder / Owner</span>
                 <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono">builder@estatenest.in</span>
               </div>
               <ArrowRight className="w-3.5 h-3.5 text-teal-600 group-hover:translate-x-0.5 transition" />
@@ -151,7 +151,7 @@ export default function LoginPage() {
           <div className="grid grid-cols-4 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/60 rounded-xl">
             {[
               { id: "BUYER", label: "Buyer" },
-              { id: "BUILDER", label: "Builder" },
+              { id: "BUILDER", label: "Builder/Owner" },
               { id: "AGENT", label: "Agent" },
               { id: "ADMIN", label: "Admin" }
             ].map((tab) => (
@@ -234,7 +234,7 @@ export default function LoginPage() {
             {isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <span>Sign In as {role.charAt(0) + role.slice(1).toLowerCase()}</span>
+              <span>Sign In</span>
             )}
           </button>
         </form>

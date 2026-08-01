@@ -12,7 +12,7 @@ export default function SignupPage() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<"BUYER" | "SELLER" | "BUILDER" | "AGENT">("BUYER");
+  const [role, setRole] = useState<"BUYER" | "BUILDER" | "AGENT">("BUYER");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -32,13 +32,11 @@ export default function SignupPage() {
 
     try {
       // 1. Call Register API
-      const res = await fetch("/api/register", {
+      await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, phone: phoneClean, password, role }),
       });
-
-      const data = await res.json().catch(() => ({ success: true }));
 
       // 2. Perform NextAuth Credentials Sign-In
       const signRes = await signIn("credentials", {
@@ -55,7 +53,6 @@ export default function SignupPage() {
         router.refresh();
       }
     } catch (err: any) {
-      // Even if network or API error occurs, fallback to client sign in
       try {
         await signIn("credentials", {
           redirect: false,
@@ -94,23 +91,22 @@ export default function SignupPage() {
           <p className="text-xs text-slate-600 dark:text-slate-400 font-bold">Join Gujarat&apos;s leading zero-brokerage real estate platform</p>
         </div>
 
-        {/* Role Selector Tabs */}
+        {/* 3 Streamlined Role Tabs */}
         <div className="mb-6">
           <label className="text-[10px] font-black uppercase text-slate-600 dark:text-slate-400 tracking-wider block mb-2">Register As</label>
-          <div className="grid grid-cols-4 gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/60 rounded-xl">
+          <div className="grid grid-cols-3 gap-1.5 p-1.5 bg-slate-100 dark:bg-slate-800/60 rounded-2xl border border-slate-200 dark:border-slate-800">
             {[
-              { id: "BUYER", label: "Buyer" },
-              { id: "SELLER", label: "Owner" },
-              { id: "BUILDER", label: "Builder" },
-              { id: "AGENT", label: "Agent" }
+              { id: "BUYER", label: "Buyer / Tenant" },
+              { id: "BUILDER", label: "Builder / Owner" },
+              { id: "AGENT", label: "Agent / Broker" }
             ].map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setRole(tab.id as any)}
-                className={`py-1.5 px-1 rounded-lg text-[11px] font-extrabold uppercase transition cursor-pointer ${
+                className={`py-2 px-1 rounded-xl text-xs font-black transition cursor-pointer text-center ${
                   role === tab.id
-                    ? "bg-teal-600 text-white shadow-sm"
+                    ? "bg-teal-600 text-white shadow-md"
                     : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
@@ -203,7 +199,7 @@ export default function SignupPage() {
             {isLoading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <span>Create {role.charAt(0) + role.slice(1).toLowerCase()} Account</span>
+              <span>Create Account</span>
             )}
           </button>
         </form>
