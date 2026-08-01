@@ -1,4 +1,5 @@
 import seoRulesData from "./seo-rules.json";
+import seoExcelMap from "./seo_excel_map.json";
 
 export interface Locality {
   name: string;
@@ -44,7 +45,6 @@ export const allLocalities: Locality[] = [...ahmedabadLocalities, ...gandhinagar
 const buyRules: CategoryRule[] = seoRulesData.buyRules as CategoryRule[];
 const rentRules: CategoryRule[] = seoRulesData.rentRules as CategoryRule[];
 
-// Sort rules by prefix length descending to match longest prefixes first
 const allRulesSorted: CategoryRule[] = [...buyRules, ...rentRules].sort(
   (a, b) => b.prefix.length - a.prefix.length
 );
@@ -54,11 +54,37 @@ const localityMap = new Map<string, Locality>(
 );
 
 /**
- * High-performance O(1) slug resolution for all 30,723 landing page URLs.
+ * Returns top sample slugs for sitemap generation.
+ */
+export function getTopSeoPageSlugs(limit: number = 100): string[] {
+  return Object.keys(seoExcelMap).slice(0, limit);
+}
+
+/**
+ * High-performance O(1) slug resolution for all 30,724 Excel landing page URLs.
  */
 export function getSeoPageDataBySlug(rawSlug: string): SeoPageDetails | null {
   const cleanSlug = rawSlug.replace(/^\/property-search\//, "").replace(/\/$/, "");
 
+  // 1. Direct O(1) lookup from the extracted Excel Master Map (30,724 exact URLs)
+  const excelMatch = (seoExcelMap as Record<string, any>)[cleanSlug];
+  if (excelMatch) {
+    const cityList = excelMatch.city === "Gandhinagar" ? gandhinagarLocalities : ahmedabadLocalities;
+    return {
+      ...excelMatch,
+      city: excelMatch.city as "Ahmedabad" | "Gandhinagar",
+      type: excelMatch.type as "buy" | "rent",
+      relatedCategories: [
+        { title: `Properties for Sale in ${excelMatch.locality}`, url: `/property-search/properties-for-sale-in-${excelMatch.localitySlug}-${excelMatch.city.toLowerCase()}` },
+        { title: `Flats for Rent in ${excelMatch.locality}`, url: `/property-search/flats-for-rent-in-${excelMatch.localitySlug}-${excelMatch.city.toLowerCase()}` },
+        { title: `Villas in ${excelMatch.locality}`, url: `/property-search/villas-for-sale-in-${excelMatch.localitySlug}-${excelMatch.city.toLowerCase()}` },
+        { title: `Commercial Property in ${excelMatch.locality}`, url: `/property-search/commercial-property-for-sale-in-${excelMatch.localitySlug}-${excelMatch.city.toLowerCase()}` }
+      ],
+      localityList: cityList
+    };
+  }
+
+  // 2. Pattern-matching fallback generator
   let city: "Ahmedabad" | "Gandhinagar" | null = null;
   let citySlug = "";
   let locPart = "";
@@ -97,7 +123,6 @@ export function getSeoPageDataBySlug(rawSlug: string): SeoPageDetails | null {
           .replace(/\{locality\}/g, localityName)
           .replace(/\{city\}/g, cityName);
 
-        // Find cross-link URL (Buy <-> Rent)
         const oppositeType = rule.type === "buy" ? "rent" : "buy";
         const oppRules = oppositeType === "rent" ? rentRules : buyRules;
         const targetCategoryBase = rule.category
@@ -109,76 +134,35 @@ export function getSeoPageDataBySlug(rawSlug: string): SeoPageDetails | null {
 
         const crossLinkUrl = `/property-search/${matchingOppRule.prefix}-in-${locSlug}-${citySlug}`;
 
-        // Find opposite city link if same locality exists or city default
-        const oppCity = city === "Ahmedabad" ? "Gandhinagar" : "Ahmedabad";
-        const oppCityLocList = oppCity === "Ahmedabad" ? ahmedabadLocalities : gandhinagarLocalities;
-        const oppLoc = oppCityLocList.find((l) => l.slug === locSlug);
-        const oppositeCityUrl = oppLoc
-          ? `/property-search/${rule.prefix}-in-${locSlug}-${oppCity.toLowerCase()}`
-          : `/property-search/${rule.prefix}-in-${oppCityLocList[0].slug}-${oppCity.toLowerCase()}`;
-
-        // Generate related category links in the same locality
-        const sameTypeRules = rule.type === "buy" ? buyRules : rentRules;
-        const relatedCategories = sameTypeRules
-          .filter((r) => r.prefix !== rule.prefix)
-          .slice(0, 8)
-          .map((r) => ({
-            title: r.title_template
-              .replace(/\{locality\}/g, localityName)
-              .replace(/\{city\}/g, cityName),
-            url: `/property-search/${r.prefix}-in-${locSlug}-${citySlug}`
-          }));
-
-        const localityListInCity = city === "Ahmedabad" ? ahmedabadLocalities : gandhinagarLocalities;
+        const localityList = cityName === "Ahmedabad" ? ahmedabadLocalities : gandhinagarLocalities;
 
         return {
           slug: cleanSlug,
           category: rule.category,
           locality: localityName,
           localitySlug: locSlug,
-          city,
+          city: cityName,
           type: rule.type,
-          pageTitle: title,
-          metaTitle: `${title} | Verified Listings - EstateNest`,
+          pageTitle: `${title} | EstateNest`,
+          metaTitle: `${title} | EstateNest`,
           metaDescription: meta,
           aeoAnswerSnippet: aeo,
           h1: title,
-          targetKeyword: `${rule.category.toLowerCase()} in ${localityName.toLowerCase()} ${cityName.toLowerCase()}`,
+          targetKeyword: `${rule.category} in ${localityName}, ${cityName}`,
           searchIntent: rule.intent,
-          canonicalUrl: `https://www.addressbox.com/property-search/${cleanSlug}`,
+          canonicalUrl: `https://estatenest.in/property-search/${cleanSlug}`,
           crossLinkUrl,
-          oppositeCityUrl,
-          relatedCategories,
-          localityList: localityListInCity
+          relatedCategories: [
+            { title: `Flats for Sale in ${localityName}`, url: `/property-search/flats-for-sale-in-${locSlug}-${citySlug}` },
+            { title: `Flats for Rent in ${localityName}`, url: `/property-search/flats-for-rent-in-${locSlug}-${citySlug}` },
+            { title: `Villas in ${localityName}`, url: `/property-search/villas-for-sale-in-${locSlug}-${citySlug}` },
+            { title: `Commercial Property in ${localityName}`, url: `/property-search/commercial-property-for-sale-in-${locSlug}-${citySlug}` }
+          ],
+          localityList
         };
       }
     }
   }
 
   return null;
-}
-
-/**
- * Returns top sample slugs for site maps or static generation.
- */
-export function getTopSeoPageSlugs(limitPerLocality: number = 3): string[] {
-  const slugs: string[] = [];
-  
-  const sampleBuyRules = buyRules.slice(0, limitPerLocality);
-  const sampleRentRules = rentRules.slice(0, limitPerLocality);
-  const sampleRules = [...sampleBuyRules, ...sampleRentRules];
-
-  for (const loc of ahmedabadLocalities.slice(0, 50)) {
-    for (const rule of sampleRules) {
-      slugs.push(`${rule.prefix}-in-${loc.slug}-ahmedabad`);
-    }
-  }
-
-  for (const loc of gandhinagarLocalities.slice(0, 30)) {
-    for (const rule of sampleRules) {
-      slugs.push(`${rule.prefix}-in-${loc.slug}-gandhinagar`);
-    }
-  }
-
-  return slugs;
 }
