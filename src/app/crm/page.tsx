@@ -128,38 +128,29 @@ export default function CrmPage() {
   const totalCommissions = leads.filter(l => l.status === "Closed").reduce((sum, l) => sum + l.commission, 0);
 
   return (
-    <div className="bg-slate-50 dark:bg-slate-950 min-h-screen py-12 text-slate-900 dark:text-white relative font-sans transition-colors duration-250">
+    <div className="bg-slate-50 dark:bg-slate-950 min-h-screen py-10 text-slate-900 dark:text-white relative font-sans transition-colors duration-250">
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 relative z-10">
         
-        {/* Header Section */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        {/* CLEAN, UNCLUSTERED TOP HEADER BAR */}
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-3xl shadow-xl">
           <div>
-            <span className="text-teal-600 dark:text-teal-400 font-extrabold text-xs uppercase tracking-widest px-3 py-1 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 rounded-full inline-block">
-              Broker & Agent Workspace (Buyer & Builder Portal)
-            </span>
-            <h1 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white mt-2 font-display">
-              Broker & Agent CRM
+            <div className="flex items-center space-x-2">
+              <span className="text-teal-600 dark:text-teal-400 font-black text-[10px] uppercase tracking-widest px-2.5 py-0.5 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 rounded-full">
+                Broker Portal
+              </span>
+              <span className="text-slate-400 text-xs font-bold">•</span>
+              <span className="text-slate-600 dark:text-slate-400 text-xs font-bold">RERA Registered Agent</span>
+            </div>
+            <h1 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white mt-1 font-display">
+              Agent Lead & Mandate CRM
             </h1>
           </div>
           
-          <div className="flex flex-wrap items-center gap-3">
-            <Link href="/post-property">
-              <button className="bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs py-2.5 px-4 rounded-xl shadow-md transition flex items-center space-x-1.5 cursor-pointer">
-                <Plus className="w-4 h-4" />
-                <span>Post Builder Mandate</span>
-              </button>
-            </Link>
-
-            <button
-              onClick={() => setShowAddLeadModal(true)}
-              className="bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs py-2.5 px-4 rounded-xl shadow-md transition flex items-center space-x-1.5 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add Buyer Lead</span>
-            </button>
-
-            <div className="flex items-center space-x-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 rounded-xl shadow-sm">
+          <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto justify-between lg:justify-end">
+            
+            {/* Clean Tab Switcher Bar */}
+            <div className="flex items-center space-x-1 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-1 rounded-2xl shadow-inner">
               {[
                 { id: "pipeline", label: "Buyer Pipeline" },
                 { id: "mandates", label: "Builder Mandates" },
@@ -169,24 +160,45 @@ export default function CrmPage() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
-                  className={`px-3.5 py-2 text-xs font-black rounded-lg uppercase tracking-wider transition cursor-pointer ${
-                    activeTab === tab.id ? "bg-teal-600 text-white shadow" : "text-slate-700 dark:text-slate-300 hover:text-teal-600"
+                  className={`px-3.5 py-2 text-xs font-black rounded-xl uppercase tracking-wider transition cursor-pointer ${
+                    activeTab === tab.id 
+                      ? "bg-teal-600 text-white shadow-md" 
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                   }`}
                 >
                   {tab.label}
                 </button>
               ))}
             </div>
+
+            {/* Main Action Button */}
+            {activeTab === "mandates" ? (
+              <Link href="/post-property">
+                <button className="bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs py-2.5 px-4 rounded-xl shadow-md transition flex items-center space-x-1.5 cursor-pointer">
+                  <Plus className="w-4 h-4" />
+                  <span>Post Mandate</span>
+                </button>
+              </Link>
+            ) : (
+              <button
+                onClick={() => setShowAddLeadModal(true)}
+                className="bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs py-2.5 px-4 rounded-xl shadow-md transition flex items-center space-x-1.5 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Add Client Lead</span>
+              </button>
+            )}
+
           </div>
         </div>
 
         {/* JUST SAVED LEAD CONFIRMATION ALERT */}
         {justSavedLead && (
-          <div className="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 p-4 rounded-2xl flex items-center justify-between text-emerald-800 dark:text-emerald-300 text-xs font-extrabold animate-in fade-in slide-in-from-top-4">
+          <div className="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 p-4 rounded-2xl flex items-center justify-between text-emerald-800 dark:text-emerald-300 text-xs font-extrabold animate-in fade-in">
             <div className="flex items-center space-x-2">
               <CheckCircle2 className="w-5 h-5 text-emerald-600" />
               <span>
-                Success! <span className="font-black text-slate-900 dark:text-white">{justSavedLead}</span> is now assigned exclusively to <span className="font-black text-slate-900 dark:text-white">{agentName}</span> as your client lead.
+                Success! <span className="font-black text-slate-900 dark:text-white">{justSavedLead}</span> is now assigned exclusively to <span className="font-black text-slate-900 dark:text-white">{agentName}</span>.
               </span>
             </div>
             <span className="text-[10px] uppercase font-black tracking-wider bg-emerald-600 text-white px-2.5 py-1 rounded-full">
@@ -194,58 +206,6 @@ export default function CrmPage() {
             </span>
           </div>
         )}
-
-        {/* DUAL AGENT CAPABILITIES OVERVIEW BANNER */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
-          <div className="flex items-center space-x-2 border-b border-slate-100 dark:border-slate-800 pb-3">
-            <ShieldCheck className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-            <h3 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white uppercase tracking-wider">
-              Agent Dual Portal: Buyer & Builder Operations
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-semibold">
-            <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 rounded-2xl space-y-1.5">
-              <span className="font-extrabold text-slate-900 dark:text-white block text-sm flex items-center space-x-1.5">
-                <Building2 className="w-4 h-4 text-orange-500" />
-                <span>1. Builder Mandates</span>
-              </span>
-              <p className="text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
-                List & manage properties on behalf of builders, developers & property sellers with zero hassle.
-              </p>
-            </div>
-
-            <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 rounded-2xl space-y-1.5">
-              <span className="font-extrabold text-slate-900 dark:text-white block text-sm flex items-center space-x-1.5">
-                <TrendingUp className="w-4 h-4 text-teal-600" />
-                <span>2. Buyer Lead Pipeline</span>
-              </span>
-              <p className="text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
-                Manage house hunter leads across stages: New Inquiry → Contacted → Site Visit → Closed Deal.
-              </p>
-            </div>
-
-            <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 rounded-2xl space-y-1.5">
-              <span className="font-extrabold text-slate-900 dark:text-white block text-sm flex items-center space-x-1.5">
-                <DollarSign className="w-4 h-4 text-emerald-600" />
-                <span>3. Deal Commissions</span>
-              </span>
-              <p className="text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
-                Track deal commissions (1%-3%), pending payout approvals, and closed earnings.
-              </p>
-            </div>
-
-            <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 rounded-2xl space-y-1.5">
-              <span className="font-extrabold text-slate-900 dark:text-white block text-sm flex items-center space-x-1.5">
-                <Send className="w-4 h-4 text-purple-600" />
-                <span>4. Broadcast Campaigns</span>
-              </span>
-              <p className="text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
-                Broadcast WhatsApp messages, PDF brochures, and deal offers directly to buyers & builders.
-              </p>
-            </div>
-          </div>
-        </div>
 
         {/* TAB 1: BUYER PIPELINE KANBAN COLUMNS */}
         {activeTab === "pipeline" && (
@@ -400,7 +360,7 @@ export default function CrmPage() {
               <Link href="/post-property">
                 <button className="bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs py-2.5 px-4 rounded-xl shadow transition flex items-center space-x-1.5 cursor-pointer">
                   <Plus className="w-4 h-4" />
-                  <span>+ Post New Mandate Property</span>
+                  <span>Post Mandate Property</span>
                 </button>
               </Link>
             </div>
