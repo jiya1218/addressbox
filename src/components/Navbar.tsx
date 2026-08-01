@@ -20,11 +20,8 @@ import {
   Plus,
   Wrench,
   TrendingUp,
-  LayoutDashboard,
-  ShieldCheck,
-  Send,
-  ClipboardList,
-  MessageSquare
+  MessageSquare,
+  ClipboardList
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Logo } from "./Logo";
@@ -110,28 +107,26 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 shadow-sm transition-colors font-sans">
+    <header className="sticky top-0 z-50 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm transition-colors font-sans">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           
-          {/* Left: Brand Logo & Primary Nav */}
-          <div className="flex items-center space-x-8">
-            
-            {/* Logo */}
+          {/* Left: Brand Logo & Navigation */}
+          <div className="flex items-center space-x-6 lg:space-x-8">
             <Logo size="md" />
 
-            {/* Desktop Navigation Items */}
+            {/* Desktop Nav Links */}
             <nav className="hidden lg:flex items-center space-x-1 font-extrabold text-xs tracking-wide text-slate-700 dark:text-slate-300">
               
-              {/* Buy Dropdown */}
+              {/* Buy */}
               <div
                 className="relative"
                 onMouseEnter={() => setActiveMenu("buy")}
                 onMouseLeave={() => setActiveMenu(null)}
               >
-                <button className="flex items-center space-x-1 px-3 py-2 rounded-xl text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400 transition cursor-pointer">
+                <button className="flex items-center space-x-1 px-3 py-2 rounded-xl text-sm font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400 transition cursor-pointer">
                   <span>Buy</span>
-                  <ChevronDown className="w-4 h-4 opacity-70" />
+                  <ChevronDown className="w-3.5 h-3.5 opacity-70" />
                 </button>
                 {activeMenu === "buy" && (
                   <div className="absolute top-full left-0 w-52 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2 shadow-2xl flex flex-col space-y-1 mt-0 z-50">
@@ -148,15 +143,15 @@ export default function Navbar() {
                 )}
               </div>
 
-              {/* Rent Dropdown */}
+              {/* Rent */}
               <div
                 className="relative"
                 onMouseEnter={() => setActiveMenu("rent")}
                 onMouseLeave={() => setActiveMenu(null)}
               >
-                <button className="flex items-center space-x-1 px-3 py-2 rounded-xl text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400 transition cursor-pointer">
+                <button className="flex items-center space-x-1 px-3 py-2 rounded-xl text-sm font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400 transition cursor-pointer">
                   <span>Rent</span>
-                  <ChevronDown className="w-4 h-4 opacity-70" />
+                  <ChevronDown className="w-3.5 h-3.5 opacity-70" />
                 </button>
                 {activeMenu === "rent" && (
                   <div className="absolute top-full left-0 w-52 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2 shadow-2xl flex flex-col space-y-1 mt-0 z-50">
@@ -173,15 +168,15 @@ export default function Navbar() {
                 )}
               </div>
 
-              {/* Commercial Dropdown */}
+              {/* Commercial */}
               <div
                 className="relative"
                 onMouseEnter={() => setActiveMenu("commercial")}
                 onMouseLeave={() => setActiveMenu(null)}
               >
-                <button className="flex items-center space-x-1 px-3 py-2 rounded-xl text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400 transition cursor-pointer">
+                <button className="flex items-center space-x-1 px-3 py-2 rounded-xl text-sm font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400 transition cursor-pointer">
                   <span>Commercial</span>
-                  <ChevronDown className="w-4 h-4 opacity-70" />
+                  <ChevronDown className="w-3.5 h-3.5 opacity-70" />
                 </button>
                 {activeMenu === "commercial" && (
                   <div className="absolute top-full left-0 w-52 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2 shadow-2xl flex flex-col space-y-1 mt-0 z-50">
@@ -198,23 +193,23 @@ export default function Navbar() {
                 )}
               </div>
 
-              {/* Direct Link: Projects */}
+              {/* Projects */}
               <Link
                 href="/buy"
-                className="px-3 py-2 rounded-xl text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400 transition"
+                className="px-3 py-2 rounded-xl text-sm font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400 transition"
               >
                 Projects
               </Link>
 
-              {/* Explore Dropdown */}
+              {/* Explore */}
               <div
                 className="relative"
                 onMouseEnter={() => setActiveMenu("explore")}
                 onMouseLeave={() => setActiveMenu(null)}
               >
-                <button className="flex items-center space-x-1 px-3 py-2 rounded-xl text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400 transition cursor-pointer">
+                <button className="flex items-center space-x-1 px-3 py-2 rounded-xl text-sm font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400 transition cursor-pointer">
                   <span>Explore</span>
-                  <ChevronDown className="w-4 h-4 opacity-70" />
+                  <ChevronDown className="w-3.5 h-3.5 opacity-70" />
                 </button>
                 {activeMenu === "explore" && (
                   <div className="absolute top-full left-0 w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2 shadow-2xl flex flex-col space-y-1 mt-0 z-50">
@@ -238,20 +233,20 @@ export default function Navbar() {
             </nav>
           </div>
 
-          {/* Right Action Group */}
-          <div className="hidden lg:flex items-center space-x-3">
+          {/* Right Action Group - STREAMLINED & DECLUTTERED */}
+          <div className="hidden lg:flex items-center space-x-2.5">
             
             {/* Direct Deal Messages Icon Button */}
             <Link
               href="/messages"
               className="p-2 text-slate-600 dark:text-slate-400 hover:text-teal-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition relative"
-              title="Deal Chatroom & Commission Negotiator"
+              title="Deal Chatroom & Negotiator"
             >
-              <MessageSquare className="w-5 h-5" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-orange-500 rounded-full animate-ping" />
+              <MessageSquare className="w-4.5 h-4.5" />
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-orange-500 rounded-full" />
             </Link>
 
-            {/* DIRECT TOOLS PAGE & CALCULATOR DROPDOWN */}
+            {/* Tools Dropdown */}
             <div
               className="relative"
               onMouseEnter={() => setActiveMenu("tools")}
@@ -259,7 +254,7 @@ export default function Navbar() {
             >
               <Link
                 href="/tools"
-                className="px-3 py-2 text-slate-800 dark:text-slate-100 hover:text-teal-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer flex items-center space-x-1.5 text-sm sm:text-base font-bold"
+                className="px-2.5 py-2 text-slate-800 dark:text-slate-100 hover:text-teal-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer flex items-center space-x-1 text-sm font-bold"
               >
                 <Wrench className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                 <span>Tools</span>
@@ -273,42 +268,12 @@ export default function Navbar() {
                   >
                     All Calculators & Tools Hub
                   </Link>
-                  <Link
-                    href="/tools/stamp-duty-calculator"
-                    className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition"
-                  >
-                    Gujarat Stamp Duty Calculator
-                  </Link>
-                  <Link
-                    href="/tools/home-loan-eligibility"
-                    className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition"
-                  >
-                    Home Loan Eligibility & EMI
-                  </Link>
-                  <Link
-                    href="/tools/nri-currency-converter"
-                    className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition"
-                  >
-                    NRI Forex & Currency Converter
-                  </Link>
-                  <Link
-                    href="/tools/rental-yield-estimator"
-                    className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition"
-                  >
-                    Rental Yield & ROI Estimator
-                  </Link>
-                  <Link
-                    href="/tools/property-comparison-matrix"
-                    className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition"
-                  >
-                    Property Comparison Matrix
-                  </Link>
-                  <Link
-                    href="/tools/rera-gujarat-checker"
-                    className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition"
-                  >
-                    RERA Gujarat Checker
-                  </Link>
+                  <Link href="/tools/stamp-duty-calculator" className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">Gujarat Stamp Duty Calculator</Link>
+                  <Link href="/tools/home-loan-eligibility" className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">Home Loan Eligibility & EMI</Link>
+                  <Link href="/tools/nri-currency-converter" className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">NRI Forex & Currency Converter</Link>
+                  <Link href="/tools/rental-yield-estimator" className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">Rental Yield & ROI Estimator</Link>
+                  <Link href="/tools/property-comparison-matrix" className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">Property Comparison Matrix</Link>
+                  <Link href="/tools/rera-gujarat-checker" className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition">RERA Gujarat Checker</Link>
                 </div>
               )}
             </div>
@@ -319,93 +284,44 @@ export default function Navbar() {
               className="p-2 text-slate-600 dark:text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition"
               title="Saved Properties"
             >
-              <Heart className="w-5 h-5" />
+              <Heart className="w-4.5 h-4.5" />
             </Link>
 
-            {/* Dual-Mode Theme Switcher Button */}
+            {/* Icon-Only Theme Switcher Button (Compact) */}
             <button
               onClick={toggleTheme}
-              className="flex items-center space-x-1.5 px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition cursor-pointer border border-slate-200 dark:border-slate-700 text-xs font-bold"
-              title="Toggle Light / Dark Mode"
+              className="p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 rounded-xl transition cursor-pointer border border-slate-200 dark:border-slate-700"
+              title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
             >
-              {theme === "dark" ? (
-                <>
-                  <Sun className="w-4 h-4 text-amber-400" />
-                  <span>Light Mode</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="w-4 h-4 text-indigo-600" />
-                  <span>Dark Mode</span>
-                </>
-              )}
+              {theme === "dark" ? <Sun className="w-4.5 h-4.5 text-amber-400" /> : <Moon className="w-4.5 h-4.5 text-indigo-600" />}
             </button>
 
-            {/* Role-tailored Profile & Account Menu Dropdown */}
+            {/* Profile Dropdown */}
             <div className="relative" ref={profileRef}>
               <button 
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
-                className="flex items-center space-x-2 border border-slate-200 dark:border-slate-700 hover:border-teal-500 rounded-xl px-2.5 py-1.5 transition cursor-pointer bg-slate-50 dark:bg-slate-800/50 shadow-sm"
+                className="flex items-center space-x-1.5 border border-slate-200 dark:border-slate-700 hover:border-teal-500 rounded-xl px-2.5 py-1.5 transition cursor-pointer bg-slate-50 dark:bg-slate-800/50 shadow-sm"
               >
                 <Menu className="w-4 h-4 text-slate-600 dark:text-slate-400" />
-                <div className="w-5.5 h-5.5 rounded-full bg-teal-600 text-white flex items-center justify-center text-[10px] font-black">
+                <div className="w-5 h-5 rounded-full bg-teal-600 text-white flex items-center justify-center text-[10px] font-black">
                   <User className="w-3 h-3" />
                 </div>
               </button>
 
               {isProfileOpen && (
-                <div className="absolute right-0 top-full mt-2 w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150 text-slate-800 dark:text-white space-y-1">
-                  
-                  {/* ROLE CUSTOMIZED PROFILE MENU ITEMS */}
+                <div className="absolute right-0 top-full mt-2 w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-2 z-50 text-slate-800 dark:text-white space-y-1">
                   {userRole === "AGENT" ? (
                     <>
                       <div className="px-3.5 py-1.5 border-b border-slate-100 dark:border-slate-800 mb-1">
                         <span className="text-[10px] font-black uppercase text-teal-600 dark:text-teal-400 tracking-wider">Agent / Broker Suite</span>
                         <span className="block text-xs font-extrabold truncate">{session?.user?.name || "RERA Channel Partner"}</span>
                       </div>
-                      <Link
-                        href="/crm"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                      >
-                        Agent CRM Dashboard
-                      </Link>
-                      <Link
-                        href="/messages"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition flex items-center justify-between"
-                      >
-                        <span>Deal Chat & Commission Negotiator</span>
-                        <span className="bg-orange-500 text-white text-[9px] font-black px-1.5 rounded">Live</span>
-                      </Link>
-                      <Link
-                        href="/requirements/board"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                      >
-                        Buyer Requirements Board
-                      </Link>
-                      <Link
-                        href="/post-property"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                      >
-                        Post Property / Mandate
-                      </Link>
-                      <Link
-                        href="/builder"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                      >
-                        Builder Unit Allocations
-                      </Link>
-                      <Link
-                        href="/crm?tab=commissions"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                      >
-                        Commission Payout Tracker
-                      </Link>
+                      <Link href="/crm" onClick={() => setIsProfileOpen(false)} className="block px-3.5 py-2 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition">Agent Lead CRM</Link>
+                      <Link href="/post-property" onClick={() => setIsProfileOpen(false)} className="block px-3.5 py-2 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition">Post Mandate Property</Link>
+                      <Link href="/messages" onClick={() => setIsProfileOpen(false)} className="block px-3.5 py-2 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition">Deal Chat & Negotiator</Link>
+                      <Link href="/requirements/board" onClick={() => setIsProfileOpen(false)} className="block px-3.5 py-2 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition">Buyer Requirements Board</Link>
+                      <Link href="/builder" onClick={() => setIsProfileOpen(false)} className="block px-3.5 py-2 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition">Builder Allocations</Link>
+                      <Link href="/crm?tab=commissions" onClick={() => setIsProfileOpen(false)} className="block px-3.5 py-2 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition">Commission Payout Tracker</Link>
                     </>
                   ) : userRole === "BUILDER" || userRole === "ADMIN" ? (
                     <>
@@ -413,42 +329,11 @@ export default function Navbar() {
                         <span className="text-[10px] font-black uppercase text-teal-600 dark:text-teal-400 tracking-wider">Developer Account</span>
                         <span className="block text-xs font-extrabold truncate">{session?.user?.name || "Builder Admin"}</span>
                       </div>
-                      <Link
-                        href="/messages"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition flex items-center justify-between"
-                      >
-                        <span>Agent Chat & Commission Agreements</span>
-                        <span className="bg-orange-500 text-white text-[9px] font-black px-1.5 rounded">Live</span>
-                      </Link>
-                      <Link
-                        href="/requirements/board"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                      >
-                        Buyer Requirements Board
-                      </Link>
-                      <Link
-                        href="/builder"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                      >
-                        Builder Unit Allocations
-                      </Link>
-                      <Link
-                        href="/dashboard"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                      >
-                        Manage Property Listings
-                      </Link>
-                      <Link
-                        href="/post-property"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                      >
-                        Post New Property
-                      </Link>
+                      <Link href="/post-property" onClick={() => setIsProfileOpen(false)} className="block px-3.5 py-2 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition">Post New Property</Link>
+                      <Link href="/messages" onClick={() => setIsProfileOpen(false)} className="block px-3.5 py-2 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition">Agent Chat & Commission Agreements</Link>
+                      <Link href="/requirements/board" onClick={() => setIsProfileOpen(false)} className="block px-3.5 py-2 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition">Buyer Requirements Board</Link>
+                      <Link href="/builder" onClick={() => setIsProfileOpen(false)} className="block px-3.5 py-2 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition">Builder Unit Allocations</Link>
+                      <Link href="/dashboard" onClick={() => setIsProfileOpen(false)} className="block px-3.5 py-2 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition">Manage Property Listings</Link>
                     </>
                   ) : (
                     <>
@@ -456,34 +341,9 @@ export default function Navbar() {
                         <span className="text-[10px] font-black uppercase text-teal-600 dark:text-teal-400 tracking-wider">Buyer Account</span>
                         <span className="block text-xs font-extrabold truncate">{session?.user?.name || "Verified Buyer"}</span>
                       </div>
-                      <Link
-                        href="/messages"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                      >
-                        Assigned Agent Chatroom
-                      </Link>
-                      <Link
-                        href="/dashboard"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                      >
-                        My Saved Listings
-                      </Link>
-                      <Link
-                        href="/requirements"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                      >
-                        Post Buyer Requirement
-                      </Link>
-                      <Link
-                        href="/requirements/board"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                      >
-                        Buyer Requirements Board
-                      </Link>
+                      <Link href="/requirements" onClick={() => setIsProfileOpen(false)} className="block px-3.5 py-2 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition">Post Buyer Requirement</Link>
+                      <Link href="/messages" onClick={() => setIsProfileOpen(false)} className="block px-3.5 py-2 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition">Assigned Agent Chatroom</Link>
+                      <Link href="/dashboard" onClick={() => setIsProfileOpen(false)} className="block px-3.5 py-2 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition">My Saved Listings</Link>
                     </>
                   )}
 
@@ -491,7 +351,7 @@ export default function Navbar() {
                     {session ? (
                       <button
                         onClick={() => { setIsProfileOpen(false); handleSignOut(); }}
-                        className="w-full text-left text-xs font-black text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-3.5 py-2.5 rounded-xl transition cursor-pointer"
+                        className="w-full text-left text-xs font-black text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 px-3.5 py-2 rounded-xl transition cursor-pointer"
                       >
                         Sign Out
                       </button>
@@ -499,7 +359,7 @@ export default function Navbar() {
                       <Link
                         href="/login"
                         onClick={() => setIsProfileOpen(false)}
-                        className="block w-full text-center bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs py-2.5 rounded-xl transition shadow"
+                        className="block w-full text-center bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs py-2 rounded-xl transition shadow"
                       >
                         Login / Register
                       </Link>
@@ -509,39 +369,27 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* ROLE TAILORED TOP HEADER ACTION BUTTON */}
+            {/* SINGLE ROLE TAILORED PRIMARY CTA BUTTON */}
             {userRole === "AGENT" ? (
-              <div className="flex items-center space-x-2">
-                <Link
-                  href="/crm"
-                  className="inline-flex items-center space-x-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold px-3 py-2 rounded-lg shadow-sm hover:shadow transition-all"
-                >
-                  <TrendingUp className="w-4 h-4" />
-                  <span>Agent CRM</span>
-                </Link>
-                <Link
-                  href="/post-property"
-                  className="inline-flex items-center space-x-1 bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold px-3 py-2 rounded-lg shadow-sm hover:shadow transition-all"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>Post Mandate</span>
-                </Link>
-              </div>
+              <Link
+                href="/crm"
+                className="inline-flex items-center space-x-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-sm hover:shadow transition-all"
+              >
+                <TrendingUp className="w-4 h-4" />
+                <span>Agent CRM</span>
+              </Link>
             ) : userRole === "BUILDER" || userRole === "ADMIN" ? (
               <Link
                 href="/post-property"
-                className="inline-flex items-center space-x-1.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow-sm hover:shadow transition-all"
+                className="inline-flex items-center space-x-1.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-sm hover:shadow transition-all"
               >
                 <Plus className="w-4 h-4" />
                 <span>Post Property</span>
-                <span className="bg-white/20 text-[9px] font-black uppercase px-1.5 py-0.5 rounded ml-1">
-                  Free
-                </span>
               </Link>
             ) : (
               <Link
                 href="/requirements"
-                className="inline-flex items-center space-x-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow-sm hover:shadow transition-all"
+                className="inline-flex items-center space-x-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-sm hover:shadow transition-all"
               >
                 <FileText className="w-4 h-4" />
                 <span>Post Requirement</span>
@@ -575,21 +423,15 @@ export default function Navbar() {
           <Link href="/buy" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Buy Properties</Link>
           <Link href="/rent" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Rent Properties</Link>
           <Link href="/commercial" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Commercial Space</Link>
-          <Link href="/messages" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Deal Chat & Commission Negotiator</Link>
+          <Link href="/messages" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Deal Chat & Negotiator</Link>
           <Link href="/requirements/board" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Buyer Requirements Board</Link>
           <Link href="/tools" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Calculators & Tools</Link>
           
           {userRole === "AGENT" ? (
-            <>
-              <Link href="/crm" className="text-teal-600 dark:text-teal-400 text-sm font-black flex items-center space-x-1.5">
-                <TrendingUp className="w-4 h-4" />
-                <span>Agent CRM Dashboard</span>
-              </Link>
-              <Link href="/post-property" className="text-orange-500 text-sm font-black flex items-center space-x-1.5">
-                <Plus className="w-4 h-4" />
-                <span>Post Mandate Property</span>
-              </Link>
-            </>
+            <Link href="/crm" className="text-teal-600 dark:text-teal-400 text-sm font-black flex items-center space-x-1.5">
+              <TrendingUp className="w-4 h-4" />
+              <span>Agent CRM Dashboard</span>
+            </Link>
           ) : userRole === "BUILDER" || userRole === "ADMIN" ? (
             <Link href="/builder" className="text-teal-600 dark:text-teal-400 text-sm font-black flex items-center space-x-1.5">
               <Building2 className="w-4 h-4" />
