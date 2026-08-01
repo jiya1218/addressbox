@@ -21,21 +21,8 @@ import {
   Wrench
 } from "lucide-react";
 import { Button } from "./ui/button";
-import StampDutyCalculatorModal from "./StampDutyCalculatorModal";
-import PropertyCompareModal from "./PropertyCompareModal";
 import { Logo } from "./Logo";
-import ReraCheckerModal from "./ReraCheckerModal";
-import LoanEligibilityModal from "./LoanEligibilityModal";
-import CurrencyConverterModal from "./CurrencyConverterModal";
 import QuickSearchShortcutModal from "./QuickSearchShortcutModal";
-import CommuteCalculatorModal from "./CommuteCalculatorModal";
-import OfferSubmissionModal from "./OfferSubmissionModal";
-import RentalYieldModal from "./RentalYieldModal";
-import FloorPlanViewerModal from "./FloorPlanViewerModal";
-import LegalTitleCheckerModal from "./LegalTitleCheckerModal";
-import PropertyShareModal from "./PropertyShareModal";
-import PropertyReviewModal from "./PropertyReviewModal";
-import DeveloperPortfolioModal from "./DeveloperPortfolioModal";
 
 export default function Navbar() {
   const { data: session } = useSession();
@@ -54,21 +41,6 @@ export default function Navbar() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
-  // Modal controls
-  const [showStampDutyModal, setShowStampDutyModal] = useState(false);
-  const [showCompareModal, setShowCompareModal] = useState(false);
-  const [showReraModal, setShowReraModal] = useState(false);
-  const [showLoanModal, setShowLoanModal] = useState(false);
-  const [showCurrencyModal, setShowCurrencyModal] = useState(false);
-  const [showCommuteModal, setShowCommuteModal] = useState(false);
-  const [showOfferModal, setShowOfferModal] = useState(false);
-  const [showYieldModal, setShowYieldModal] = useState(false);
-  const [showFloorPlanModal, setShowFloorPlanModal] = useState(false);
-  const [showLegalModal, setShowLegalModal] = useState(false);
-  const [showShareModal, setShowShareModal] = useState(false);
-  const [showReviewModal, setShowReviewModal] = useState(false);
-  const [showPortfolioModal, setShowPortfolioModal] = useState(false);
 
   useEffect(() => {
     const saved = localStorage.getItem("addressbox_theme") as "dark" | "light" | null;
@@ -128,7 +100,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 shadow-sm transition-colors">
+    <header className="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 shadow-sm transition-colors font-sans">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           
@@ -259,42 +231,64 @@ export default function Navbar() {
           {/* Right Action Group */}
           <div className="hidden lg:flex items-center space-x-3">
             
-            {/* Quick Tools & Calculators Trigger */}
+            {/* DIRECT TOOLS PAGE & CALCULATOR DROPDOWN */}
             <div
               className="relative"
               onMouseEnter={() => setActiveMenu("tools")}
               onMouseLeave={() => setActiveMenu(null)}
             >
-              <button className="px-3 py-2 text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer flex items-center space-x-1.5 text-xs sm:text-sm font-bold">
+              <Link
+                href="/tools"
+                className="px-3 py-2 text-slate-800 dark:text-slate-100 hover:text-teal-600 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer flex items-center space-x-1.5 text-sm sm:text-base font-bold"
+              >
                 <Wrench className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                 <span>Tools</span>
-              </button>
+                <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+              </Link>
               {activeMenu === "tools" && (
-                <div className="absolute top-full right-0 w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2 shadow-2xl flex flex-col space-y-1 mt-0 z-50">
-                  <button
-                    onClick={() => setShowStampDutyModal(true)}
-                    className="w-full text-left text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition"
+                <div className="absolute top-full right-0 w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2 shadow-2xl flex flex-col space-y-1 mt-0 z-50">
+                  <Link
+                    href="/tools"
+                    className="text-slate-900 dark:text-white hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-black transition border-b border-slate-100 dark:border-slate-800"
                   >
-                    Stamp Duty Calculator
-                  </button>
-                  <button
-                    onClick={() => setShowLoanModal(true)}
-                    className="w-full text-left text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition"
+                    All Calculators & Tools Hub
+                  </Link>
+                  <Link
+                    href="/tools/stamp-duty-calculator"
+                    className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition"
                   >
-                    Loan Eligibility Calculator
-                  </button>
-                  <button
-                    onClick={() => setShowReraModal(true)}
-                    className="w-full text-left text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition"
+                    Gujarat Stamp Duty Calculator
+                  </Link>
+                  <Link
+                    href="/tools/home-loan-eligibility"
+                    className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition"
                   >
-                    RERA Registration Checker
-                  </button>
-                  <button
-                    onClick={() => setShowYieldModal(true)}
-                    className="w-full text-left text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition"
+                    Home Loan Eligibility & EMI
+                  </Link>
+                  <Link
+                    href="/tools/nri-currency-converter"
+                    className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition"
                   >
-                    Rental Yield Calculator
-                  </button>
+                    NRI Forex & Currency Converter
+                  </Link>
+                  <Link
+                    href="/tools/rental-yield-estimator"
+                    className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition"
+                  >
+                    Rental Yield & ROI Estimator
+                  </Link>
+                  <Link
+                    href="/tools/property-comparison-matrix"
+                    className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition"
+                  >
+                    Property Comparison Matrix
+                  </Link>
+                  <Link
+                    href="/tools/rera-gujarat-checker"
+                    className="text-slate-700 dark:text-slate-300 hover:text-teal-600 hover:bg-teal-50 dark:hover:bg-slate-800 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition"
+                  >
+                    RERA Gujarat Checker
+                  </Link>
                 </div>
               )}
             </div>
@@ -430,6 +424,7 @@ export default function Navbar() {
           <Link href="/buy" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Buy Properties</Link>
           <Link href="/rent" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Rent Properties</Link>
           <Link href="/commercial" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Commercial Space</Link>
+          <Link href="/tools" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Calculators & Tools</Link>
           <Link href="/builders" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Builders & Developers</Link>
           <Link href="/valuation" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500 flex items-center space-x-1.5">
             <Sparkles className="w-4 h-4 text-orange-500" />
@@ -458,59 +453,6 @@ export default function Navbar() {
         </div>
       )}
 
-      {/* Auxiliary Modals */}
-      <StampDutyCalculatorModal
-        isOpen={showStampDutyModal}
-        onClose={() => setShowStampDutyModal(false)}
-      />
-      <PropertyCompareModal
-        isOpen={showCompareModal}
-        onClose={() => setShowCompareModal(false)}
-      />
-      <ReraCheckerModal
-        isOpen={showReraModal}
-        onClose={() => setShowReraModal(false)}
-      />
-      <LoanEligibilityModal
-        isOpen={showLoanModal}
-        onClose={() => setShowLoanModal(false)}
-      />
-      <CurrencyConverterModal
-        isOpen={showCurrencyModal}
-        onClose={() => setShowCurrencyModal(false)}
-      />
-      <CommuteCalculatorModal
-        isOpen={showCommuteModal}
-        onClose={() => setShowCommuteModal(false)}
-      />
-      <OfferSubmissionModal
-        isOpen={showOfferModal}
-        onClose={() => setShowOfferModal(false)}
-      />
-      <RentalYieldModal
-        isOpen={showYieldModal}
-        onClose={() => setShowYieldModal(false)}
-      />
-      <FloorPlanViewerModal
-        isOpen={showFloorPlanModal}
-        onClose={() => setShowFloorPlanModal(false)}
-      />
-      <LegalTitleCheckerModal
-        isOpen={showLegalModal}
-        onClose={() => setShowLegalModal(false)}
-      />
-      <PropertyShareModal
-        isOpen={showShareModal}
-        onClose={() => setShowShareModal(false)}
-      />
-      <PropertyReviewModal
-        isOpen={showReviewModal}
-        onClose={() => setShowReviewModal(false)}
-      />
-      <DeveloperPortfolioModal
-        isOpen={showPortfolioModal}
-        onClose={() => setShowPortfolioModal(false)}
-      />
       <QuickSearchShortcutModal />
     </header>
   );
