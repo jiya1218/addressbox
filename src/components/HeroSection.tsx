@@ -81,29 +81,29 @@ export default function HeroSection() {
         </div>
       </div>
 
-      <div className="relative z-10 max-w-5xl mx-auto text-center space-y-8">
+      <div className="relative z-10 max-w-4xl mx-auto text-center space-y-4">
         
         {/* Main Header Title */}
-        <div className="space-y-3">
-          <div className="inline-flex items-center space-x-2 bg-blue-500/20 border border-blue-500/30 px-4 py-1.5 rounded-full backdrop-blur-md text-blue-300 text-xs font-black uppercase tracking-wider">
+        <div className="space-y-2">
+          <div className="inline-flex items-center space-x-2 bg-blue-500/20 border border-blue-500/30 px-3.5 py-1 rounded-full backdrop-blur-md text-blue-300 text-[11px] font-black uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
             <span>GUJARAT&apos;S PREMIER DIRECT REAL ESTATE MARKETPLACE</span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-slate-900 dark:text-white font-display leading-tight">
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 dark:text-white font-display leading-tight">
             Find Your Dream Property. <br className="hidden sm:block" />
             <span className="bg-gradient-to-r from-blue-400 via-indigo-300 to-blue-500 bg-clip-text text-transparent">
               Zero Brokerage. Pure Transparency.
             </span>
           </h1>
 
-          <p className="max-w-2xl mx-auto text-slate-700 dark:text-slate-300 text-sm sm:text-base font-semibold leading-relaxed">
+          <p className="max-w-xl mx-auto text-slate-700 dark:text-slate-300 text-xs sm:text-base font-semibold leading-relaxed">
             Explore 4,000+ RERA-verified luxury apartments, commercial hubs, villas, and plots directly from builders &amp; verified agents across Ahmedabad &amp; Gandhinagar.
           </p>
         </div>
 
         {/* Search Console (Glass Panel) */}
-        <div className="max-w-4xl mx-auto bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-2xl backdrop-blur-xl space-y-4 text-left">
+        <div className="max-w-3xl mx-auto bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl backdrop-blur-xl space-y-3 text-left">
           
           {/* Category Pills */}
           <div className="flex items-center space-x-2 overflow-x-auto pb-2 border-b border-slate-200 dark:border-slate-800">

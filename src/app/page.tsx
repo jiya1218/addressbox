@@ -87,7 +87,7 @@ export default function HomePage() {
     <div className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white min-h-screen relative font-sans transition-colors duration-250">
       
       {/* Hero Section */}
-      <section className="relative min-h-[700px] flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8 z-10 overflow-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800">
+      <section className="relative min-h-[520px] flex items-center justify-center py-10 sm:py-12 px-4 sm:px-6 lg:px-8 z-10 overflow-hidden bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white border-b border-slate-200 dark:border-slate-800">
         
         {/* Background Image Layer */}
         <div className="absolute inset-0 z-0 overflow-hidden">
@@ -102,26 +102,26 @@ export default function HomePage() {
           <div className="absolute inset-0 bg-gradient-to-b from-white/92 via-slate-50/88 to-slate-50 dark:from-slate-950/92 dark:via-slate-950/85 dark:to-slate-950" />
         </div>
 
-        <div className="relative z-10 max-w-5xl mx-auto text-center space-y-6">
+        <div className="relative z-10 max-w-4xl mx-auto text-center space-y-4">
           
           {/* Top Pill Header */}
-          <div className="inline-flex items-center space-x-2.5 bg-teal-100 dark:bg-slate-900/90 border border-teal-300 dark:border-teal-500/30 px-4.5 py-1.5 rounded-full shadow-md backdrop-blur-md">
-            <span className="w-2.5 h-2.5 rounded-full bg-teal-600 dark:bg-teal-400 animate-ping" />
-            <span className="text-xs font-black text-teal-800 dark:text-teal-300 tracking-widest uppercase">
+          <div className="inline-flex items-center space-x-2 bg-teal-100 dark:bg-slate-900/90 border border-teal-300 dark:border-teal-500/30 px-3.5 py-1 rounded-full shadow-sm backdrop-blur-md">
+            <span className="w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-400 animate-ping" />
+            <span className="text-[11px] font-black text-teal-800 dark:text-teal-300 tracking-wider uppercase">
               GUJARAT&apos;S PREMIER DIRECT REAL ESTATE MARKETPLACE
             </span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight font-display leading-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight font-display leading-tight text-slate-900 dark:text-white">
             Find Your Dream Property. <br className="hidden sm:block" />
             <span className="text-teal-600 dark:text-teal-400">Zero Brokerage. Pure Transparency.</span>
           </h1>
-          <p className="text-slate-700 dark:text-slate-300 text-sm sm:text-lg max-w-2xl mx-auto leading-relaxed font-bold">
+          <p className="text-slate-700 dark:text-slate-300 text-xs sm:text-base max-w-xl mx-auto leading-relaxed font-bold">
             Explore 4,000+ RERA-verified luxury apartments, commercial hubs, villas, and plots directly from builders &amp; verified agents in Ahmedabad &amp; Gandhinagar.
           </p>
 
           {/* Integrated Search Box Console */}
-          <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 rounded-[32px] p-6 sm:p-8 shadow-2xl max-w-4xl mx-auto mt-8 backdrop-blur-xl text-slate-900 dark:text-white">
+          <div className="bg-white/95 dark:bg-slate-900/95 border border-slate-200 dark:border-slate-800 rounded-[24px] p-4 sm:p-6 shadow-xl max-w-3xl mx-auto mt-5 backdrop-blur-xl text-slate-900 dark:text-white">
             
             {/* Category Tabs */}
             <div className="flex flex-wrap gap-2 justify-center mb-6 border-b border-slate-100 dark:border-slate-800 pb-5">
