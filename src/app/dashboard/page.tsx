@@ -7,7 +7,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { 
   Building2, PhoneCall, Calendar, User, Eye, PlusCircle, 
-  Trash2, ClipboardList, Loader2, Bookmark, ShieldCheck, MessageCircle
+  Trash2, Edit3, ClipboardList, Loader2, Bookmark, ShieldCheck, MessageCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -30,7 +30,14 @@ export default function DashboardPage() {
     queueMicrotask(() => {
       // 1. Posted properties
       const storedProps = localStorage.getItem("posted_properties");
-      setMyProperties(storedProps ? JSON.parse(storedProps) : []);
+      if (storedProps) {
+        try {
+          const parsed = JSON.parse(storedProps);
+          setMyProperties(parsed);
+        } catch (e) {
+          setMyProperties([]);
+        }
+      }
 
       // 2. Unlocked builder contacts
       const storedContacts = localStorage.getItem("unlocked_builder_contacts");
@@ -71,11 +78,15 @@ export default function DashboardPage() {
   }, [status, router]);
 
   const handleDeleteProperty = (id: number) => {
-    if (confirm("Are you sure you want to delete this listing?")) {
+    if (confirm("Are you sure you want to remove this property listing?")) {
       const updated = myProperties.filter(p => p.id !== id);
       setMyProperties(updated);
       localStorage.setItem("posted_properties", JSON.stringify(updated));
     }
+  };
+
+  const handleEditProperty = (id: number) => {
+    router.push(`/post-property?editId=${id}`);
   };
 
   if (status === "loading") {
@@ -106,7 +117,7 @@ export default function DashboardPage() {
               <User className="w-6 h-6" />
             </div>
             <div>
-              <h1 className="text-xl sm:text-3xl font-black text-slate-900 dark:text-slate-900 dark:text-white font-display tracking-tight">
+              <h1 className="text-xl sm:text-3xl font-black text-slate-900 dark:text-white font-display tracking-tight">
                 Welcome back, {displayName}
               </h1>
               <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm font-bold flex items-center space-x-2 mt-1">
@@ -121,7 +132,7 @@ export default function DashboardPage() {
           
           <div className="flex space-x-3 self-end md:self-auto">
             <Link href="/post-property">
-              <button className="py-2.5 px-4 bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs rounded-xl shadow transition flex items-center space-x-2">
+              <button className="py-2.5 px-4 bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs rounded-xl shadow transition flex items-center space-x-2 cursor-pointer">
                 <PlusCircle className="w-4 h-4" />
                 <span>Post Free Property</span>
               </button>
@@ -129,7 +140,97 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* BUYER DASHBOARD VIEW */}
+        {/* MY PUBLISHED PROPERTIES MANAGER SECTION */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl">
+          <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-4">
+            <div>
+              <span className="text-xs font-extrabold text-teal-600 dark:text-teal-400 uppercase tracking-widest flex items-center space-x-1">
+                <Building2 className="w-4 h-4" />
+                <span>My Property Listings</span>
+              </span>
+              <h3 className="font-black text-xl text-slate-900 dark:text-white font-display mt-0.5">
+                Manage My Posted Properties
+              </h3>
+            </div>
+            <span className="text-xs font-extrabold bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 px-3 py-1 rounded-full">
+              {myProperties.length} Properties
+            </span>
+          </div>
+
+          {myProperties.length === 0 ? (
+            <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-10 rounded-2xl text-center space-y-3">
+              <Building2 className="w-8 h-8 text-slate-400 mx-auto" />
+              <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm font-semibold">You have not published any properties yet.</p>
+              <Link href="/post-property" className="inline-block pt-2">
+                <button className="py-2 px-4 bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs rounded-xl shadow cursor-pointer">
+                  + Create First Property Listing
+                </button>
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4">
+              {myProperties.map((p) => (
+                <div key={p.id} className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-sm">
+                  <div className="flex items-center space-x-4">
+                    <div className="w-16 h-12 rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-900 shrink-0 border border-slate-200 dark:border-slate-800">
+                      <Image 
+                        src={p.images?.[0] || "https://www.addressbox.com/uploads/large/e548ccad-0dcf-49a4-ac71-af8f315892f3_large.jpg"} 
+                        alt={p.name || "Property"} 
+                        width={120} 
+                        height={120} 
+                        className="w-full h-full object-cover" 
+                        unoptimized 
+                      />
+                    </div>
+                    <div>
+                      <h4 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">{p.name}</h4>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 font-bold mt-0.5">
+                        {p.locality}, {p.city} • <span className="text-teal-600 dark:text-teal-400 font-extrabold">₹ {p.price?.toLocaleString()}</span>
+                      </p>
+                      {p.contactPerson && (
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 font-semibold">
+                          Contact: {p.contactPerson} ({p.contactPhone})
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center space-x-2 self-end sm:self-auto">
+                    <Link href={`/property/${p.slug || p.id}`}>
+                      <button 
+                        className="p-2.5 text-slate-700 dark:text-slate-300 hover:text-teal-600 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl transition flex items-center space-x-1 text-xs font-bold cursor-pointer"
+                        title="View Property Page"
+                      >
+                        <Eye className="w-4 h-4 text-teal-600" />
+                        <span>View</span>
+                      </button>
+                    </Link>
+
+                    <button 
+                      onClick={() => handleEditProperty(p.id)}
+                      className="p-2.5 text-slate-700 dark:text-slate-300 hover:text-blue-600 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl transition flex items-center space-x-1 text-xs font-bold cursor-pointer"
+                      title="Edit Property Listing"
+                    >
+                      <Edit3 className="w-4 h-4 text-blue-500" />
+                      <span>Edit</span>
+                    </button>
+
+                    <button 
+                      onClick={() => handleDeleteProperty(p.id)}
+                      className="p-2.5 text-rose-600 hover:text-rose-700 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/80 rounded-xl transition flex items-center space-x-1 text-xs font-bold cursor-pointer"
+                      title="Delete Property Listing"
+                    >
+                      <Trash2 className="w-4 h-4 text-rose-500" />
+                      <span>Remove</span>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* BUYER / DIRECT CONTACTS PANEL */}
         {role === "BUYER" ? (
           
           <div className="space-y-8">
@@ -142,7 +243,7 @@ export default function DashboardPage() {
                     <ShieldCheck className="w-4 h-4" />
                     <span>Direct Zero-Brokerage Access</span>
                   </span>
-                  <h3 className="font-black text-xl text-slate-900 dark:text-slate-900 dark:text-white font-display mt-0.5">
+                  <h3 className="font-black text-xl text-slate-900 dark:text-white font-display mt-0.5">
                     Unlocked Builder & Developer Direct Contacts
                   </h3>
                 </div>
@@ -158,7 +259,7 @@ export default function DashboardPage() {
                       <div className="flex justify-between items-start">
                         <div>
                           <span className="text-[10px] uppercase font-black text-teal-600 dark:text-teal-400">{contact.builder}</span>
-                          <h4 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-slate-900 dark:text-white">{contact.propertyName}</h4>
+                          <h4 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">{contact.propertyName}</h4>
                         </div>
                         <span className="text-[10px] text-slate-600 dark:text-slate-400 font-bold">Unlocked {contact.unlockedAt}</span>
                       </div>
@@ -198,63 +299,12 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Bookmarks & Appointments Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              
-              {/* Bookmarks Section */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl">
-                <h3 className="font-black text-lg text-slate-900 dark:text-slate-900 dark:text-white font-display flex items-center space-x-2 border-b border-slate-200 dark:border-slate-800 pb-3">
-                  <Bookmark className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-                  <span>My Saved Properties</span>
-                </h3>
-                
-                <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-8 rounded-2xl text-center text-slate-600 dark:text-slate-400 text-xs sm:text-sm font-semibold space-y-3">
-                  <p>No saved bookmarks yet.</p>
-                  <Link href="/search">
-                    <button className="py-2 px-4 bg-teal-600 text-white font-extrabold text-xs rounded-xl shadow">Explore Properties to Bookmark</button>
-                  </Link>
-                </div>
-              </div>
-
-              {/* Scheduled Appointments Section */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl">
-                <h3 className="font-black text-lg text-slate-900 dark:text-slate-900 dark:text-white font-display flex items-center space-x-2 border-b border-slate-200 dark:border-slate-800 pb-3">
-                  <Calendar className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-                  <span>Site Visit & Call Appointments</span>
-                </h3>
-
-                <div className="space-y-4">
-                  {appointments.map((appt) => (
-                    <div key={appt.id} className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl flex justify-between items-center shadow-sm">
-                      <div>
-                        <h4 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-slate-900 dark:text-white">{appt.property}</h4>
-                        <p className="text-[10px] text-slate-600 dark:text-slate-400 font-bold mt-1">Developer: {appt.builder}</p>
-                        <p className="text-[10px] text-slate-600 dark:text-slate-400 font-bold mt-0.5">Scheduled: {appt.time}</p>
-                      </div>
-                      <div>
-                        <span className={`text-[9px] px-2.5 py-1 rounded-full font-black uppercase tracking-wider ${
-                          appt.status === "Confirmed" 
-                            ? "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800" 
-                            : "bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
-                        }`}>
-                          {appt.status}
-                        </span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-            </div>
-
           </div>
 
         ) : (
           
           /* SELLER / BUILDER / AGENT DASHBOARD VIEW */
           <div className="space-y-8">
-            
-            {/* Stat Counters Row */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
               <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl text-center space-y-1 shadow-lg">
                 <span className="text-[10px] text-slate-600 dark:text-slate-400 uppercase tracking-widest font-black">Active Published Listings</span>
@@ -269,81 +319,6 @@ export default function DashboardPage() {
                 <span className="text-3xl font-black text-teal-600 dark:text-teal-400 block">{callbacks.length}</span>
               </div>
             </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              
-              {/* Listings Manager panel */}
-              <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl">
-                <h3 className="font-black text-lg text-slate-900 dark:text-slate-900 dark:text-white font-display border-b border-slate-200 dark:border-slate-800 pb-3">My Published Listings</h3>
-                
-                {myProperties.length === 0 ? (
-                  <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-12 rounded-2xl text-center space-y-3">
-                    <Building2 className="w-8 h-8 text-slate-600 dark:text-slate-400 dark:text-slate-600 mx-auto" />
-                    <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm font-semibold">You have not published any properties yet.</p>
-                    <Link href="/post-property" className="inline-block pt-2">
-                      <button className="py-2 px-4 bg-teal-600 text-white font-extrabold text-xs rounded-xl shadow">Create First Free Listing</button>
-                    </Link>
-                  </div>
-                ) : (
-                  <div className="space-y-4">
-                    {myProperties.map((p) => (
-                      <div key={p.id} className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 rounded-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 shadow-sm">
-                        <div className="flex items-center space-x-3.5">
-                          <div className="w-14 h-10 rounded-lg overflow-hidden bg-slate-200 dark:bg-slate-900 shrink-0">
-                            <Image src={p.images?.[0] || "https://www.addressbox.com/uploads/large/e548ccad-0dcf-49a4-ac71-af8f315892f3_large.jpg"} alt="Prop" width={100} height={100} className="w-full h-full object-cover" unoptimized />
-                          </div>
-                          <div>
-                            <h4 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-slate-900 dark:text-white">{p.name}</h4>
-                            <p className="text-[10px] text-slate-600 dark:text-slate-400 font-semibold">{p.locality}, {p.city} • ₹ {p.price?.toLocaleString()}</p>
-                          </div>
-                        </div>
-                        <div className="flex items-center space-x-3">
-                          <button 
-                            onClick={() => router.push(`/property/${p.id}`)}
-                            className="p-2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg transition"
-                          >
-                            <Eye className="w-4 h-4" />
-                          </button>
-                          <button 
-                            onClick={() => handleDeleteProperty(p.id)}
-                            className="p-2 text-rose-600 hover:text-rose-700 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 rounded-lg transition"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Callback Requests Leads panel */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl h-fit">
-                <h3 className="font-black text-lg text-slate-900 dark:text-slate-900 dark:text-white font-display border-b border-slate-200 dark:border-slate-800 pb-3 flex items-center space-x-2">
-                  <PhoneCall className="w-5 h-5 text-teal-600 dark:text-teal-400" />
-                  <span>Buyer Lead Requests</span>
-                </h3>
-
-                <div className="space-y-4">
-                  {callbacks.map((lead) => (
-                    <div key={lead.id} className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 rounded-xl space-y-2 shadow-sm">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <h4 className="font-extrabold text-xs sm:text-sm text-slate-900 dark:text-slate-900 dark:text-white">{lead.name}</h4>
-                          <p className="text-[10px] text-teal-600 dark:text-teal-400 font-mono font-bold">{lead.phone}</p>
-                        </div>
-                        <span className="text-[9px] bg-teal-50 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-800 text-teal-700 dark:text-teal-300 px-2 py-0.5 rounded font-black">NEW LEAD</span>
-                      </div>
-                      <div className="border-t border-slate-200 dark:border-slate-800 pt-2 text-[10px] text-slate-600 dark:text-slate-400 font-bold">
-                        Property Requested: <span className="text-slate-900 dark:text-white font-extrabold">{lead.property}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-            </div>
-
           </div>
 
         )}
