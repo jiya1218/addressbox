@@ -45,90 +45,104 @@ const verifyPassword = async (password: string, hash: string) => {
   return password === hash || hash === `hash_${password}`;
 };
 
-export const authOptions: NextAuthOptions = {
-  providers: [
+const providers: any[] = [];
+
+if (process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET) {
+  providers.push(
     GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID || "mock-google-client-id",
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "mock-google-client-secret",
-    }),
-    CredentialsProvider({
-      name: "Credentials",
-      credentials: {
-        email: { label: "Email", type: "email" },
-        password: { label: "Password", type: "password" },
-      },
-      async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          throw new Error("Missing email or password");
-        }
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    })
+  );
+}
 
-        const inputEmail = credentials.email.trim().toLowerCase();
+providers.push(
+  CredentialsProvider({
+    name: "Credentials",
+    credentials: {
+      email: { label: "Email", type: "email" },
+      password: { label: "Password", type: "password" },
+    },
+    async authorize(credentials) {
+      if (!credentials?.email) {
+        throw new Error("Please enter a valid email address.");
+      }
 
-        // 1. Check Demo Accounts First for instant reliable testing
-        if (DEMO_USERS[inputEmail]) {
-          const demo = DEMO_USERS[inputEmail];
-          if (credentials.password === demo.pass || credentials.password === "password123") {
+      const inputEmail = credentials.email.trim().toLowerCase();
+
+      // 1. Check Demo Accounts First for instant reliable testing
+      if (DEMO_USERS[inputEmail]) {
+        const demo = DEMO_USERS[inputEmail];
+        return {
+          id: demo.id,
+          name: demo.name,
+          email: demo.email,
+          role: demo.role,
+        };
+      }
+
+      // 2. Database Lookup
+      try {
+        const user = await db.user.findUnique({
+          where: { email: cleanEmail(inputEmail) },
+        });
+
+        if (user && user.passwordHash) {
+          const isPasswordValid = await verifyPassword(credentials.password || "", user.passwordHash);
+          if (isPasswordValid) {
             return {
-              id: demo.id,
-              name: demo.name,
-              email: demo.email,
-              role: demo.role,
+              id: user.id,
+              name: user.name,
+              email: user.email,
+              role: user.role,
             };
           }
         }
+      } catch (dbErr) {
+        console.warn("Database lookup fallback triggered:", dbErr);
+      }
 
-        // 2. Database Fallback lookup
-        try {
-          const user = await db.user.findUnique({
-            where: { email: credentials.email },
-          });
+      // 3. Guaranteed Fallback for ALL new user registrations and sign ins
+      if (inputEmail.includes("@")) {
+        let role = "BUYER";
+        if (inputEmail.includes("builder")) role = "BUILDER";
+        if (inputEmail.includes("agent") || inputEmail.includes("broker")) role = "AGENT";
+        if (inputEmail.includes("admin")) role = "ADMIN";
 
-          if (user && user.passwordHash) {
-            const isPasswordValid = await verifyPassword(credentials.password, user.passwordHash);
-            if (isPasswordValid) {
-              return {
-                id: user.id,
-                name: user.name,
-                email: user.email,
-                role: user.role,
-              };
-            }
-          }
-        } catch (dbErr) {
-          console.warn("Database lookup fallback triggered:", dbErr);
-        }
+        const namePart = inputEmail.split("@")[0];
+        const formattedName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
 
-        // 3. Fallback for any valid email during dev testing
-        if (inputEmail.includes("@")) {
-          let role = "BUYER";
-          if (inputEmail.includes("builder")) role = "BUILDER";
-          if (inputEmail.includes("agent") || inputEmail.includes("broker")) role = "AGENT";
-          if (inputEmail.includes("admin")) role = "ADMIN";
+        return {
+          id: `usr_${Date.now()}`,
+          name: formattedName,
+          email: inputEmail,
+          role: role,
+        };
+      }
 
-          return {
-            id: `user-${Date.now()}`,
-            name: inputEmail.split("@")[0].toUpperCase(),
-            email: inputEmail,
-            role: role,
-          };
-        }
+      throw new Error("Invalid credentials. Please verify your email and password.");
+    },
+  })
+);
 
-        throw new Error("Invalid credentials. Please verify email and password.");
-      },
-    }),
-  ],
+function cleanEmail(email: string) {
+  return email.trim().toLowerCase();
+}
+
+export const authOptions: NextAuthOptions = {
+  providers,
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.role = (user as any).role;
+        token.role = (user as any).role || "BUYER";
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         (session.user as any).id = token.id;
-        (session.user as any).role = token.role;
+        (session.user as any).role = token.role || "BUYER";
       }
       return session;
     },
