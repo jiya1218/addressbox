@@ -29,7 +29,7 @@ function PostPropertyForm() {
     purpose: "BUY", // BUY | RENT
     type: "RESIDENTIAL", // RESIDENTIAL | COMMERCIAL | PLOT
     subType: "Flat/Apartment",
-    postedBy: "Builder", // Builder | Admin
+    postedBy: "Agent", // Builder | Owner | Agent | Admin
     developer: "Developer Listed",
 
     // Step 2: Basic Specs
@@ -79,8 +79,10 @@ function PostPropertyForm() {
   // Pre-fill form if editing existing property
   useEffect(() => {
     if (session?.user) {
+      const role = (session.user as any)?.role || "AGENT";
       setFormData(prev => ({
         ...prev,
+        postedBy: role === "BUILDER" ? "Builder" : role === "AGENT" ? "Agent" : "Owner",
         contactPerson: prev.contactPerson || session.user?.name || "",
         contactEmail: prev.contactEmail || session.user?.email || "",
         contactPhone: prev.contactPhone || "+91 98250 79334",
@@ -99,7 +101,7 @@ function PostPropertyForm() {
               purpose: found.purpose || "BUY",
               type: found.type || "RESIDENTIAL",
               subType: found.subType || found.category || "Flat/Apartment",
-              postedBy: found.postedBy || "Builder",
+              postedBy: found.postedBy || "Agent",
               developer: found.developer || "Developer Listed",
               name: found.name || "",
               bhk: found.bhk ? String(found.bhk) : "3",
@@ -287,7 +289,9 @@ function PostPropertyForm() {
     setSuccess(true);
     setTimeout(() => {
       setSuccess(false);
-      router.push("/dashboard");
+      const userRole = (session?.user as any)?.role || "AGENT";
+      const dest = userRole === "AGENT" ? "/crm" : "/dashboard";
+      router.push(dest);
     }, 1800);
   };
 
@@ -313,12 +317,12 @@ function PostPropertyForm() {
           <div className="space-y-2">
             <h2 className="text-2xl font-black text-slate-900 dark:text-white font-display">Login Required to Post Property</h2>
             <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm font-medium leading-relaxed">
-              Property listings on EstateNest can only be created by verified Builder, Developer, and Admin accounts. Please sign in to your Builder account to continue.
+              Property listings on EstateNest can be created by verified Builders, Owners, Agents, and Admins. Please sign in to your account to continue.
             </p>
           </div>
-          <Link href="/login?role=BUILDER&callbackUrl=/post-property" className="block pt-2">
+          <Link href="/login?callbackUrl=/post-property" className="block pt-2">
             <Button variant="accent" className="w-full justify-center py-3 text-xs uppercase font-extrabold tracking-wider shadow-lg">
-              Sign In as Builder / Developer
+              Sign In to Post Property
             </Button>
           </Link>
         </div>
@@ -326,25 +330,25 @@ function PostPropertyForm() {
     );
   }
 
-  // STRICT ACCESS CONTROL: BUYERS CANNOT POST PROPERTY
+  // STRICT ACCESS CONTROL: ONLY BUYERS ARE RESTRICTED
   const userRole = (session.user as any)?.role || "BUYER";
   if (userRole === "BUYER") {
     return (
       <div className="bg-slate-50 dark:bg-slate-950 min-h-screen py-20 px-4 sm:px-6 lg:px-8 flex items-center justify-center text-slate-900 dark:text-white font-sans">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 sm:p-12 max-w-md w-full shadow-2xl text-center space-y-6">
-          <div className="w-16 h-16 bg-rose-150 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 rounded-2xl flex items-center justify-center mx-auto shadow-md">
+          <div className="w-16 h-16 bg-rose-100 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 rounded-2xl flex items-center justify-center mx-auto shadow-md">
             <ShieldAlert className="w-8 h-8" />
           </div>
           <div className="space-y-2">
             <h2 className="text-2xl font-black text-slate-900 dark:text-white font-display">Property Posting Restricted</h2>
             <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm font-medium leading-relaxed">
-              Buyer accounts cannot post properties. On EstateNest, property listings can only be created and published by verified <span className="font-extrabold text-slate-900 dark:text-white">Builders, Developers, and Admins</span>.
+              Buyer accounts cannot post properties. On EstateNest, property listings are created and published by <span className="font-extrabold text-slate-900 dark:text-white">Builders, Owners, Agents, and Admins</span>.
             </p>
           </div>
           <div className="space-y-3 pt-2">
             <Link href="/login?role=BUILDER&callbackUrl=/post-property" className="block">
               <Button variant="accent" className="w-full justify-center py-3 text-xs uppercase font-extrabold tracking-wider shadow-lg">
-                Login as Builder / Admin
+                Login as Builder / Agent / Owner
               </Button>
             </Link>
             <Link href="/dashboard" className="block">
@@ -370,10 +374,10 @@ function PostPropertyForm() {
         {/* Header Title */}
         <div className="text-center">
           <span className="text-teal-600 dark:text-teal-400 font-bold text-xs uppercase tracking-widest">
-            {editId ? "Edit Property Listing" : "Developer Listing Portal"}
+            {editId ? "Edit Property Listing" : "Property Listing Portal"}
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white mt-2 font-display">
-            {editId ? "Update Property Details" : "List Your Project / Property"}
+            {editId ? "Update Property Details" : "List Your Property / Mandate"}
           </h1>
           <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm mt-2 max-w-md mx-auto leading-relaxed">
             Publish verified residential apartments, commercial spaces, or land in Ahmedabad & Gandhinagar with zero agency brokerage.
@@ -410,7 +414,7 @@ function PostPropertyForm() {
                 {editId ? "Property Updated Successfully!" : "Property Listed Successfully!"}
               </h3>
               <p className="text-slate-300 text-xs sm:text-sm max-w-sm leading-relaxed">
-                Your listing details and brochure links have been updated and are live on EstateNest. Redirecting to your dashboard...
+                Your listing details and brochure links have been updated and are live on EstateNest. Redirecting...
               </p>
             </div>
           )}
@@ -440,8 +444,9 @@ function PostPropertyForm() {
                       onChange={(e) => setFormData({ ...formData, postedBy: e.target.value })}
                       className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white rounded-xl py-3 px-4 outline-none focus:border-teal-600 cursor-pointer text-xs sm:text-sm font-semibold"
                     >
+                      <option value="Agent">Agent / Broker Mandate</option>
                       <option value="Builder">Builder / Developer</option>
-                      <option value="Admin">System Admin</option>
+                      <option value="Owner">Individual Property Owner</option>
                     </select>
                   </div>
                 </div>
@@ -718,7 +723,7 @@ function PostPropertyForm() {
                 <div className="space-y-1.5">
                   <label className="block text-slate-600 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider flex items-center space-x-1.5">
                     <FileText className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                    <span>Official Developer PDF Brochure Link (Optional)</span>
+                    <span>Official PDF Brochure Link (Optional)</span>
                   </label>
                   <input
                     type="url"
@@ -727,9 +732,6 @@ function PostPropertyForm() {
                     className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white rounded-xl px-4 py-3 outline-none focus:border-teal-600 text-xs sm:text-sm font-semibold placeholder:text-slate-400"
                     placeholder="https://www.addressbox.com/uploads/brochure.pdf"
                   />
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    If provided, buyers can directly download this official PDF brochure on your property page.
-                  </p>
                 </div>
               </div>
             )}

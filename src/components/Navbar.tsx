@@ -22,7 +22,8 @@ import {
   TrendingUp,
   LayoutDashboard,
   ShieldCheck,
-  Send
+  Send,
+  ClipboardList
 } from "lucide-react";
 import { Button } from "./ui/button";
 import { Logo } from "./Logo";
@@ -97,6 +98,7 @@ export default function Navbar() {
       { label: "Industrial Land", href: "/land" }
     ],
     explore: [
+      { label: "Buyer Requirements Board", href: "/requirements/board", icon: ClipboardList },
       { label: "Builders & Developers", href: "/builders", icon: Building2 },
       { label: "Verified Agents", href: "/builders", icon: Users },
       { label: "Real Estate Blog", href: "/blog", icon: BookOpen },
@@ -213,7 +215,7 @@ export default function Navbar() {
                   <ChevronDown className="w-4 h-4 opacity-70" />
                 </button>
                 {activeMenu === "explore" && (
-                  <div className="absolute top-full left-0 w-60 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2 shadow-2xl flex flex-col space-y-1 mt-0 z-50">
+                  <div className="absolute top-full left-0 w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2 shadow-2xl flex flex-col space-y-1 mt-0 z-50">
                     {megaMenus.explore.map((item, idx) => {
                       const IconComp = item.icon;
                       return (
@@ -340,13 +342,13 @@ export default function Navbar() {
               </button>
 
               {isProfileOpen && (
-                <div className="absolute right-0 top-full mt-2 w-60 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150 text-slate-800 dark:text-white space-y-1">
+                <div className="absolute right-0 top-full mt-2 w-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150 text-slate-800 dark:text-white space-y-1">
                   
                   {/* ROLE CUSTOMIZED PROFILE MENU ITEMS */}
                   {userRole === "AGENT" ? (
                     <>
                       <div className="px-3.5 py-1.5 border-b border-slate-100 dark:border-slate-800 mb-1">
-                        <span className="text-[10px] font-black uppercase text-teal-600 dark:text-teal-400 tracking-wider">Agent Workspace</span>
+                        <span className="text-[10px] font-black uppercase text-teal-600 dark:text-teal-400 tracking-wider">Agent / Broker Suite</span>
                         <span className="block text-xs font-extrabold truncate">{session?.user?.name || "RERA Channel Partner"}</span>
                       </div>
                       <Link
@@ -354,21 +356,35 @@ export default function Navbar() {
                         onClick={() => setIsProfileOpen(false)}
                         className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
                       >
-                        Agent Lead CRM Dashboard
+                        Agent CRM Dashboard
                       </Link>
                       <Link
-                        href="/crm"
+                        href="/requirements/board"
+                        onClick={() => setIsProfileOpen(false)}
+                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
+                      >
+                        Buyer Requirements Board
+                      </Link>
+                      <Link
+                        href="/post-property"
+                        onClick={() => setIsProfileOpen(false)}
+                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
+                      >
+                        Post Property / Mandate
+                      </Link>
+                      <Link
+                        href="/builder"
+                        onClick={() => setIsProfileOpen(false)}
+                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
+                      >
+                        Builder Unit Allocations
+                      </Link>
+                      <Link
+                        href="/crm?tab=commissions"
                         onClick={() => setIsProfileOpen(false)}
                         className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
                       >
                         Commission Payout Tracker
-                      </Link>
-                      <Link
-                        href="/crm"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                      >
-                        Client Marketing Campaigns
                       </Link>
                     </>
                   ) : userRole === "BUILDER" || userRole === "ADMIN" ? (
@@ -377,6 +393,13 @@ export default function Navbar() {
                         <span className="text-[10px] font-black uppercase text-teal-600 dark:text-teal-400 tracking-wider">Developer Account</span>
                         <span className="block text-xs font-extrabold truncate">{session?.user?.name || "Builder Admin"}</span>
                       </div>
+                      <Link
+                        href="/requirements/board"
+                        onClick={() => setIsProfileOpen(false)}
+                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
+                      >
+                        Buyer Requirements Board
+                      </Link>
                       <Link
                         href="/builder"
                         onClick={() => setIsProfileOpen(false)}
@@ -413,18 +436,18 @@ export default function Navbar() {
                         My Saved Listings
                       </Link>
                       <Link
-                        href="/dashboard"
-                        onClick={() => setIsProfileOpen(false)}
-                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
-                      >
-                        Contacted Properties
-                      </Link>
-                      <Link
                         href="/requirements"
                         onClick={() => setIsProfileOpen(false)}
                         className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
                       >
                         Post Buyer Requirement
+                      </Link>
+                      <Link
+                        href="/requirements/board"
+                        onClick={() => setIsProfileOpen(false)}
+                        className="block px-3.5 py-2.5 text-xs font-extrabold text-slate-800 dark:text-slate-200 hover:bg-teal-50 dark:hover:bg-slate-800 hover:text-teal-600 rounded-xl transition"
+                      >
+                        Buyer Requirements Board
                       </Link>
                     </>
                   )}
@@ -453,13 +476,22 @@ export default function Navbar() {
 
             {/* ROLE TAILORED TOP HEADER ACTION BUTTON */}
             {userRole === "AGENT" ? (
-              <Link
-                href="/crm"
-                className="inline-flex items-center space-x-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-lg shadow-sm hover:shadow transition-all"
-              >
-                <TrendingUp className="w-4 h-4" />
-                <span>Agent Lead CRM</span>
-              </Link>
+              <div className="flex items-center space-x-2">
+                <Link
+                  href="/crm"
+                  className="inline-flex items-center space-x-1.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold px-3 py-2 rounded-lg shadow-sm hover:shadow transition-all"
+                >
+                  <TrendingUp className="w-4 h-4" />
+                  <span>Agent CRM</span>
+                </Link>
+                <Link
+                  href="/post-property"
+                  className="inline-flex items-center space-x-1 bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold px-3 py-2 rounded-lg shadow-sm hover:shadow transition-all"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Post Mandate</span>
+                </Link>
+              </div>
             ) : userRole === "BUILDER" || userRole === "ADMIN" ? (
               <Link
                 href="/post-property"
@@ -508,13 +540,20 @@ export default function Navbar() {
           <Link href="/buy" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Buy Properties</Link>
           <Link href="/rent" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Rent Properties</Link>
           <Link href="/commercial" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Commercial Space</Link>
+          <Link href="/requirements/board" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Buyer Requirements Board</Link>
           <Link href="/tools" className="text-slate-800 dark:text-slate-200 text-sm font-bold hover:text-orange-500">Calculators & Tools</Link>
           
           {userRole === "AGENT" ? (
-            <Link href="/crm" className="text-teal-600 dark:text-teal-400 text-sm font-black flex items-center space-x-1.5">
-              <TrendingUp className="w-4 h-4" />
-              <span>Agent CRM Dashboard</span>
-            </Link>
+            <>
+              <Link href="/crm" className="text-teal-600 dark:text-teal-400 text-sm font-black flex items-center space-x-1.5">
+                <TrendingUp className="w-4 h-4" />
+                <span>Agent CRM Dashboard</span>
+              </Link>
+              <Link href="/post-property" className="text-orange-500 text-sm font-black flex items-center space-x-1.5">
+                <Plus className="w-4 h-4" />
+                <span>Post Mandate Property</span>
+              </Link>
+            </>
           ) : userRole === "BUILDER" || userRole === "ADMIN" ? (
             <Link href="/builder" className="text-teal-600 dark:text-teal-400 text-sm font-black flex items-center space-x-1.5">
               <Building2 className="w-4 h-4" />

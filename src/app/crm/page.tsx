@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import { useSession } from "next-auth/react";
 import { 
   User, Phone, Mail, Award, CheckCircle, Clock, Calendar, MessageSquare, 
-  AlertCircle, TrendingUp, Plus, Building2, ShieldCheck, DollarSign, Send, ArrowRight
+  AlertCircle, TrendingUp, Plus, Building2, ShieldCheck, DollarSign, Send, ArrowRight, FileText, CheckCircle2, UserCheck
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -17,19 +19,46 @@ interface Lead {
   priority: "HOT" | "WARM" | "COLD";
   commission: number;
   notes: string;
+  assignedAgent?: string;
+  assignedDate?: string;
 }
 
 export default function CrmPage() {
+  const { data: session } = useSession();
+  const agentName = session?.user?.name || "RERA Channel Partner";
+
   const [leads, setLeads] = useState<Lead[]>([
-    { id: 1, name: "Amit Shah", phone: "+91 98980 12345", email: "amit.shah@gmail.com", property: "Shaligram 3 BHK Bopal", status: "Scheduled", priority: "HOT", commission: 85000, notes: "Site visit booked for this Sunday. Highly interested." },
-    { id: 2, name: "Pooja Patel", phone: "+91 97240 56789", email: "pooja.patel@yahoo.com", property: "Sun Sky Villas Gota", status: "Contacted", priority: "WARM", commission: 180000, notes: "Shared brochures. Awaiting feedback on carpet area options." },
-    { id: 3, name: "Rajesh Mehta", phone: "+91 96011 98765", email: "rajesh.mehta@hotmail.com", property: "GIFT City Office Space", status: "New", priority: "COLD", commission: 250000, notes: "Left callback message. Inquired via web form." },
-    { id: 4, name: "Vikram Rathod", phone: "+91 94250 43210", email: "vikram.rathod@outlook.com", property: "Bopal Residency 2 BHK", status: "Closed", priority: "HOT", commission: 55000, notes: "Deal closed. Advance token deposit verified." }
+    { id: 1, name: "Amit Shah (Buyer)", phone: "+91 98980 12345", email: "amit.shah@gmail.com", property: "Shaligram 3 BHK Bopal", status: "Scheduled", priority: "HOT", commission: 85000, notes: "Site visit booked for this Sunday. Highly interested.", assignedAgent: agentName, assignedDate: "Today" },
+    { id: 2, name: "Pooja Patel (Buyer)", phone: "+91 97240 56789", email: "pooja.patel@yahoo.com", property: "Sun Sky Villas Gota", status: "Contacted", priority: "WARM", commission: 180000, notes: "Shared brochures. Awaiting feedback on carpet area options.", assignedAgent: agentName, assignedDate: "Yesterday" },
+    { id: 3, name: "Rajesh Mehta (Investor)", phone: "+91 96011 98765", email: "rajesh.mehta@hotmail.com", property: "GIFT City Office Space", status: "New", priority: "COLD", commission: 250000, notes: "Left callback message. Inquired via web form.", assignedAgent: agentName, assignedDate: "2 days ago" },
+    { id: 4, name: "Vikram Rathod (Buyer)", phone: "+91 94250 43210", email: "vikram.rathod@outlook.com", property: "Bopal Residency 2 BHK", status: "Closed", priority: "HOT", commission: 55000, notes: "Deal closed. Advance token deposit verified.", assignedAgent: agentName, assignedDate: "Last week" }
   ]);
 
-  const [activeTab, setActiveTab] = useState<"pipeline" | "commissions" | "campaigns">("pipeline");
+  const [mandateListings, setMandateListings] = useState<any[]>([
+    { id: 101, name: "Shaligram 3 BHK Bopal", developer: "Adani Realty", price: "₹ 85.00 Lac", locality: "Bopal, Ahmedabad", status: "Active Mandate", leadsCount: 4, commissionPct: "2.0%" },
+    { id: 102, name: "Sun Sky Luxury Villas", developer: "Sun Builders", price: "₹ 1.85 Cr", locality: "Gota, Ahmedabad", status: "Active Mandate", leadsCount: 7, commissionPct: "2.5%" },
+    { id: 103, name: "GIFT City Commercial Tower", developer: "GIFT Infra", price: "₹ 2.50 Cr", locality: "GIFT City, Gandhinagar", status: "Active Mandate", leadsCount: 2, commissionPct: "3.0%" }
+  ]);
+
+  const [activeTab, setActiveTab] = useState<"pipeline" | "mandates" | "commissions" | "campaigns">("pipeline");
   const [newNoteText, setNewNoteText] = useState<Record<number, string>>({});
   const [showAddLeadModal, setShowAddLeadModal] = useState(false);
+  const [justSavedLead, setJustSavedLead] = useState<string | null>(null);
+
+  // Load agent's posted properties from localStorage
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const storedProps = localStorage.getItem("posted_properties");
+      if (storedProps) {
+        try {
+          const parsed = JSON.parse(storedProps);
+          if (parsed && parsed.length > 0) {
+            setMandateListings(prev => [...parsed, ...prev]);
+          }
+        } catch (e) {}
+      }
+    }
+  }, []);
 
   // New Lead form inputs
   const [newLeadName, setNewLeadName] = useState("");
@@ -51,16 +80,25 @@ export default function CrmPage() {
       status: "New",
       priority: "HOT",
       commission: Number(newLeadComm) || 50000,
-      notes: "Newly added client lead from Agent CRM."
+      notes: `Assigned to ${agentName}. Initial requirement logged.`,
+      assignedAgent: agentName,
+      assignedDate: "Just now"
     };
 
     setLeads([created, ...leads]);
+    setJustSavedLead(newLeadName);
     setShowAddLeadModal(false);
+    
+    // Clear inputs
     setNewLeadName("");
     setNewLeadPhone("");
     setNewLeadEmail("");
     setNewLeadProp("");
     setNewLeadComm("50000");
+
+    setTimeout(() => {
+      setJustSavedLead(null);
+    }, 5000);
   };
 
   const updateStatus = (id: number, status: Lead["status"]) => {
@@ -98,72 +136,99 @@ export default function CrmPage() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <span className="text-teal-600 dark:text-teal-400 font-extrabold text-xs uppercase tracking-widest px-3 py-1 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 rounded-full inline-block">
-              Broker & Channel Partner Workspace
+              Broker & Agent Workspace (Buyer & Builder Portal)
             </span>
             <h1 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white mt-2 font-display">
               Broker & Agent CRM
             </h1>
           </div>
           
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href="/post-property">
+              <button className="bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs py-2.5 px-4 rounded-xl shadow-md transition flex items-center space-x-1.5 cursor-pointer">
+                <Plus className="w-4 h-4" />
+                <span>Post Builder Mandate</span>
+              </button>
+            </Link>
+
             <button
               onClick={() => setShowAddLeadModal(true)}
               className="bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs py-2.5 px-4 rounded-xl shadow-md transition flex items-center space-x-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>Add Client Lead</span>
+              <span>Add Buyer Lead</span>
             </button>
 
             <div className="flex items-center space-x-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-1 rounded-xl shadow-sm">
-              {(["pipeline", "commissions", "campaigns"] as const).map(tab => (
+              {[
+                { id: "pipeline", label: "Buyer Pipeline" },
+                { id: "mandates", label: "Builder Mandates" },
+                { id: "commissions", label: "Commissions" },
+                { id: "campaigns", label: "Campaigns" }
+              ].map(tab => (
                 <button
-                  key={tab}
-                  onClick={() => setActiveTab(tab)}
-                  className={`px-4 py-2 text-xs font-black rounded-lg uppercase tracking-wider transition cursor-pointer ${
-                    activeTab === tab ? "bg-teal-600 text-white shadow" : "text-slate-700 dark:text-slate-300 hover:text-teal-600"
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id as any)}
+                  className={`px-3.5 py-2 text-xs font-black rounded-lg uppercase tracking-wider transition cursor-pointer ${
+                    activeTab === tab.id ? "bg-teal-600 text-white shadow" : "text-slate-700 dark:text-slate-300 hover:text-teal-600"
                   }`}
                 >
-                  {tab}
+                  {tab.label}
                 </button>
               ))}
             </div>
           </div>
         </div>
 
-        {/* AGENT CAPABILITIES OVERVIEW BANNER */}
+        {/* JUST SAVED LEAD CONFIRMATION ALERT */}
+        {justSavedLead && (
+          <div className="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 p-4 rounded-2xl flex items-center justify-between text-emerald-800 dark:text-emerald-300 text-xs font-extrabold animate-in fade-in slide-in-from-top-4">
+            <div className="flex items-center space-x-2">
+              <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+              <span>
+                Success! <span className="font-black text-slate-900 dark:text-white">{justSavedLead}</span> is now assigned exclusively to <span className="font-black text-slate-900 dark:text-white">{agentName}</span> as your client lead.
+              </span>
+            </div>
+            <span className="text-[10px] uppercase font-black tracking-wider bg-emerald-600 text-white px-2.5 py-1 rounded-full">
+              Agent Assigned
+            </span>
+          </div>
+        )}
+
+        {/* DUAL AGENT CAPABILITIES OVERVIEW BANNER */}
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
           <div className="flex items-center space-x-2 border-b border-slate-100 dark:border-slate-800 pb-3">
             <ShieldCheck className="w-5 h-5 text-teal-600 dark:text-teal-400" />
             <h3 className="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white uppercase tracking-wider">
-              What an Agent / Broker Can Do on EstateNest:
+              Agent Dual Portal: Buyer & Builder Operations
             </h3>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs font-semibold">
             <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 rounded-2xl space-y-1.5">
               <span className="font-extrabold text-slate-900 dark:text-white block text-sm flex items-center space-x-1.5">
-                <Building2 className="w-4 h-4 text-teal-600" />
-                <span>1. Mandate Listings</span>
+                <Building2 className="w-4 h-4 text-orange-500" />
+                <span>1. Builder Mandates</span>
               </span>
               <p className="text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
-                Post client mandates & developer co-broker properties with your RERA Agent ID.
+                List & manage properties on behalf of builders, developers & property sellers with zero hassle.
               </p>
             </div>
 
             <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 rounded-2xl space-y-1.5">
               <span className="font-extrabold text-slate-900 dark:text-white block text-sm flex items-center space-x-1.5">
-                <TrendingUp className="w-4 h-4 text-blue-600" />
-                <span>2. Lead Pipeline</span>
+                <TrendingUp className="w-4 h-4 text-teal-600" />
+                <span>2. Buyer Lead Pipeline</span>
               </span>
               <p className="text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
-                Track buyer leads across stages: New Inquiry → Contacted → Site Visit → Closed Deal.
+                Manage house hunter leads across stages: New Inquiry → Contacted → Site Visit → Closed Deal.
               </p>
             </div>
 
             <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 rounded-2xl space-y-1.5">
               <span className="font-extrabold text-slate-900 dark:text-white block text-sm flex items-center space-x-1.5">
                 <DollarSign className="w-4 h-4 text-emerald-600" />
-                <span>3. Commission Payouts</span>
+                <span>3. Deal Commissions</span>
               </span>
               <p className="text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
                 Track deal commissions (1%-3%), pending payout approvals, and closed earnings.
@@ -173,16 +238,16 @@ export default function CrmPage() {
             <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 rounded-2xl space-y-1.5">
               <span className="font-extrabold text-slate-900 dark:text-white block text-sm flex items-center space-x-1.5">
                 <Send className="w-4 h-4 text-purple-600" />
-                <span>4. Client Campaigns</span>
+                <span>4. Broadcast Campaigns</span>
               </span>
               <p className="text-slate-600 dark:text-slate-400 text-[11px] leading-relaxed">
-                Broadcast WhatsApp messages, PDF brochures, and deal offers directly to buyer leads.
+                Broadcast WhatsApp messages, PDF brochures, and deal offers directly to buyers & builders.
               </p>
             </div>
           </div>
         </div>
 
-        {/* Tab 1: Pipeline Kanban Columns */}
+        {/* TAB 1: BUYER PIPELINE KANBAN COLUMNS */}
         {activeTab === "pipeline" && (
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-stretch">
             {columns.map(col => {
@@ -200,23 +265,29 @@ export default function CrmPage() {
                     {colLeads.map(lead => (
                       <div key={lead.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 rounded-2xl space-y-3 shadow-md relative group hover:border-teal-500 transition">
                         
-                        {/* Priority Badge */}
-                        <span className={`absolute top-4 right-4 text-[10px] font-black px-2.5 py-0.5 rounded-full border ${
-                          lead.priority === "HOT" 
-                            ? "bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400" 
-                            : lead.priority === "WARM" 
-                            ? "bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400" 
-                            : "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400"
-                        }`}>
-                          {lead.priority}
-                        </span>
+                        {/* Priority & Assigned Agent Badges */}
+                        <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-2">
+                          <span className="text-[10px] font-extrabold text-teal-600 dark:text-teal-400 flex items-center space-x-1">
+                            <UserCheck className="w-3.5 h-3.5" />
+                            <span>Agent: {lead.assignedAgent || agentName}</span>
+                          </span>
+                          <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border ${
+                            lead.priority === "HOT" 
+                              ? "bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400" 
+                              : lead.priority === "WARM" 
+                              ? "bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400" 
+                              : "bg-blue-500/10 border-blue-500/30 text-blue-600 dark:text-blue-400"
+                          }`}>
+                            {lead.priority}
+                          </span>
+                        </div>
 
-                        <div className="space-y-1 pr-12">
+                        <div className="space-y-1">
                           <h4 className="font-extrabold text-sm text-slate-900 dark:text-white">{lead.name}</h4>
                           <span className="text-xs text-teal-600 dark:text-teal-400 font-bold block">{lead.property}</span>
                         </div>
 
-                        {/* Contacts details links */}
+                        {/* Contacts details & WhatsApp Intro */}
                         <div className="space-y-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center space-x-1.5">
@@ -224,12 +295,13 @@ export default function CrmPage() {
                               <span>{lead.phone}</span>
                             </div>
                             <a
-                              href={`https://wa.me/${lead.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hi ${lead.name}, contacting you regarding your inquiry for ${lead.property} on EstateNest.`)}`}
+                              href={`https://wa.me/${lead.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hi ${lead.name}, I am ${agentName}, your assigned RERA Channel Partner on EstateNest. I have shortlisted properties matching your requirement for ${lead.property}!`)}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="text-[10px] bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 px-2 py-0.5 rounded-lg font-black flex items-center space-x-1"
+                              title="Send Welcome Intro to Client"
                             >
-                              <span>WhatsApp</span>
+                              <span>WhatsApp Intro</span>
                             </a>
                           </div>
                           <div className="flex items-center space-x-1.5">
@@ -240,7 +312,7 @@ export default function CrmPage() {
 
                         {/* Notes */}
                         <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2.5 rounded-xl space-y-1">
-                          <span className="text-[10px] text-slate-700 dark:text-slate-300 font-black uppercase tracking-wider block">Notes / Activity</span>
+                          <span className="text-[10px] text-slate-700 dark:text-slate-300 font-black uppercase tracking-wider block">Agent Notes & Activity</span>
                           <p className="text-xs text-slate-800 dark:text-slate-200 font-medium leading-normal whitespace-pre-line">{lead.notes}</p>
                         </div>
 
@@ -312,7 +384,63 @@ export default function CrmPage() {
           </div>
         )}
 
-        {/* Tab 2: Agent Commissions Payout Tracker */}
+        {/* TAB 2: BUILDER & SELLER MANDATES LIST */}
+        {activeTab === "mandates" && (
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+              <div>
+                <h3 className="font-black text-xl text-slate-900 dark:text-white font-display uppercase tracking-wider">
+                  BUILDER & SELLER MANDATE LISTINGS
+                </h3>
+                <p className="text-slate-600 dark:text-slate-400 text-xs font-semibold mt-1">
+                  Manage properties listed on behalf of builders & property owners with commission tracking
+                </p>
+              </div>
+              
+              <Link href="/post-property">
+                <button className="bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs py-2.5 px-4 rounded-xl shadow transition flex items-center space-x-1.5 cursor-pointer">
+                  <Plus className="w-4 h-4" />
+                  <span>+ Post New Mandate Property</span>
+                </button>
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {mandateListings.map(item => (
+                <div key={item.id} className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-5 rounded-2xl space-y-3 shadow-md hover:border-teal-500 transition">
+                  <div className="flex justify-between items-start">
+                    <span className="text-[10px] font-black uppercase text-teal-600 dark:text-teal-400 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 px-2.5 py-0.5 rounded-full">
+                      {item.status || "Active Mandate"}
+                    </span>
+                    <span className="text-xs font-black text-emerald-600 dark:text-emerald-400">
+                      Comm: {item.commissionPct || "2.5%"}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h4 className="font-black text-base text-slate-900 dark:text-white font-display">{item.name}</h4>
+                    <span className="text-xs text-slate-600 dark:text-slate-400 font-bold block mt-0.5">{item.developer} • {item.locality}</span>
+                  </div>
+
+                  <div className="flex justify-between items-center pt-2 border-t border-slate-200 dark:border-slate-800 text-xs font-bold">
+                    <span className="text-orange-600 dark:text-orange-400 font-black text-sm">{item.price}</span>
+                    <span className="text-slate-600 dark:text-slate-400">{item.leadsCount || 4} Interested Buyers</span>
+                  </div>
+
+                  <div className="pt-2 flex space-x-2">
+                    <Link href={`/post-property?editId=${item.id}`} className="w-full">
+                      <button className="w-full py-2 bg-slate-900 dark:bg-slate-800 hover:bg-teal-600 text-white text-xs font-extrabold rounded-xl transition">
+                        Edit Mandate
+                      </button>
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 3: AGENT COMMISSIONS PAYOUT TRACKER */}
         {activeTab === "commissions" && (
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-xl">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
@@ -333,7 +461,7 @@ export default function CrmPage() {
               </div>
             </div>
 
-            {/* Commissions List Table with High-Contrast Text */}
+            {/* Commissions List Table */}
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm font-semibold">
                 <thead>
@@ -370,7 +498,7 @@ export default function CrmPage() {
           </div>
         )}
 
-        {/* Tab 3: Marketing Campaigns logging panel */}
+        {/* TAB 4: MARKETING CAMPAIGNS LOGGING PANEL */}
         {activeTab === "campaigns" && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 space-y-4 shadow-xl">
@@ -427,7 +555,10 @@ export default function CrmPage() {
         <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-6 animate-in fade-in zoom-in-95">
             <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-3">
-              <h3 className="font-extrabold text-base text-slate-900 dark:text-white uppercase font-display">Add New Client Lead</h3>
+              <div>
+                <h3 className="font-extrabold text-base text-slate-900 dark:text-white uppercase font-display">Add & Assign New Client Lead</h3>
+                <span className="text-[11px] text-teal-600 dark:text-teal-400 font-bold block">Assigned Advisor: {agentName}</span>
+              </div>
               <button onClick={() => setShowAddLeadModal(false)} className="text-slate-500 hover:text-slate-900 dark:hover:text-white font-black text-lg">✕</button>
             </div>
 
@@ -493,7 +624,7 @@ export default function CrmPage() {
                 type="submit"
                 className="w-full bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs uppercase py-3.5 rounded-xl transition shadow-lg cursor-pointer"
               >
-                Save Client Lead
+                Assign & Save Client Lead
               </button>
             </form>
           </div>
