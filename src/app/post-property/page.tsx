@@ -7,7 +7,7 @@ import Link from "next/link";
 import { 
   Building2, MapPin, DollarSign, Calendar, Layers, ShieldCheck, 
   ChevronRight, ChevronLeft, CheckCircle2, Info, PlusCircle, Trash2,
-  Lock, Phone, Mail, FileText, Loader2, Sparkles
+  Lock, Phone, Mail, FileText, Loader2, Sparkles, ShieldAlert
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { generateAiDescription, generateAiTitle, estimatePrice } from "@/lib/ai";
@@ -29,8 +29,8 @@ function PostPropertyForm() {
     purpose: "BUY", // BUY | RENT
     type: "RESIDENTIAL", // RESIDENTIAL | COMMERCIAL | PLOT
     subType: "Flat/Apartment",
-    postedBy: "Owner", // Owner | Agent | Builder
-    developer: "Owner Listed",
+    postedBy: "Builder", // Builder | Admin
+    developer: "Developer Listed",
 
     // Step 2: Basic Specs
     name: "",
@@ -99,8 +99,8 @@ function PostPropertyForm() {
               purpose: found.purpose || "BUY",
               type: found.type || "RESIDENTIAL",
               subType: found.subType || found.category || "Flat/Apartment",
-              postedBy: found.postedBy || "Owner",
-              developer: found.developer || "Owner Listed",
+              postedBy: found.postedBy || "Builder",
+              developer: found.developer || "Developer Listed",
               name: found.name || "",
               bhk: found.bhk ? String(found.bhk) : "3",
               area: (found.area || "1500").replace(/\D/g, ""),
@@ -219,7 +219,7 @@ function PostPropertyForm() {
     const newProperty = {
       id: propertyId,
       name: formData.name,
-      developer: formData.postedBy === "Owner" ? "Owner Listed" : formData.developer,
+      developer: formData.developer || "Developer Listed",
       type: formData.type,
       subType: formData.subType,
       category: formData.subType,
@@ -253,7 +253,7 @@ function PostPropertyForm() {
       builderContactPerson: formData.contactPerson,
       postedByEmail: session?.user?.email,
       developerInfo: {
-        name: formData.postedBy === "Owner" ? "Owner Listed" : formData.developer,
+        name: formData.developer || "Developer Listed",
         totalProjects: 1,
         completed: 1,
         ongoing: 0,
@@ -313,14 +313,46 @@ function PostPropertyForm() {
           <div className="space-y-2">
             <h2 className="text-2xl font-black text-slate-900 dark:text-white font-display">Login Required to Post Property</h2>
             <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm font-medium leading-relaxed">
-              To list properties, manage inquiries, and upload developer PDF brochures on EstateNest, please sign in to your account.
+              Property listings on EstateNest can only be created by verified Builder, Developer, and Admin accounts. Please sign in to your Builder account to continue.
             </p>
           </div>
-          <Link href="/login?callbackUrl=/post-property" className="block pt-2">
+          <Link href="/login?role=BUILDER&callbackUrl=/post-property" className="block pt-2">
             <Button variant="accent" className="w-full justify-center py-3 text-xs uppercase font-extrabold tracking-wider shadow-lg">
-              Sign In to Continue
+              Sign In as Builder / Developer
             </Button>
           </Link>
+        </div>
+      </div>
+    );
+  }
+
+  // STRICT ACCESS CONTROL: BUYERS CANNOT POST PROPERTY
+  const userRole = (session.user as any)?.role || "BUYER";
+  if (userRole === "BUYER") {
+    return (
+      <div className="bg-slate-50 dark:bg-slate-950 min-h-screen py-20 px-4 sm:px-6 lg:px-8 flex items-center justify-center text-slate-900 dark:text-white font-sans">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-8 sm:p-12 max-w-md w-full shadow-2xl text-center space-y-6">
+          <div className="w-16 h-16 bg-rose-150 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 rounded-2xl flex items-center justify-center mx-auto shadow-md">
+            <ShieldAlert className="w-8 h-8" />
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-2xl font-black text-slate-900 dark:text-white font-display">Property Posting Restricted</h2>
+            <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm font-medium leading-relaxed">
+              Buyer accounts cannot post properties. On EstateNest, property listings can only be created and published by verified <span className="font-extrabold text-slate-900 dark:text-white">Builders, Developers, and Admins</span>.
+            </p>
+          </div>
+          <div className="space-y-3 pt-2">
+            <Link href="/login?role=BUILDER&callbackUrl=/post-property" className="block">
+              <Button variant="accent" className="w-full justify-center py-3 text-xs uppercase font-extrabold tracking-wider shadow-lg">
+                Login as Builder / Admin
+              </Button>
+            </Link>
+            <Link href="/dashboard" className="block">
+              <Button variant="outline" className="w-full justify-center py-2.5 text-xs font-bold border-slate-300 dark:border-slate-800">
+                Return to Buyer Dashboard
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -338,13 +370,13 @@ function PostPropertyForm() {
         {/* Header Title */}
         <div className="text-center">
           <span className="text-teal-600 dark:text-teal-400 font-bold text-xs uppercase tracking-widest">
-            {editId ? "Edit Property Listing" : "Property Listing Wizard"}
+            {editId ? "Edit Property Listing" : "Developer Listing Portal"}
           </span>
           <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white mt-2 font-display">
-            {editId ? "Update Property Details" : "List Your Property"}
+            {editId ? "Update Property Details" : "List Your Project / Property"}
           </h1>
           <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm mt-2 max-w-md mx-auto leading-relaxed">
-            Sell or rent your apartments, commercial spaces, or land in Ahmedabad & Gandhinagar with zero brokerage commission.
+            Publish verified residential apartments, commercial spaces, or land in Ahmedabad & Gandhinagar with zero agency brokerage.
           </p>
         </div>
 
@@ -405,12 +437,11 @@ function PostPropertyForm() {
                     <label className="block text-slate-600 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider">Listing Created By</label>
                     <select
                       value={formData.postedBy}
-                      onChange={(e) => setFormData({ ...formData, postedBy: e.target.value, developer: e.target.value === "Owner" ? "Owner Listed" : formData.developer })}
+                      onChange={(e) => setFormData({ ...formData, postedBy: e.target.value })}
                       className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white rounded-xl py-3 px-4 outline-none focus:border-teal-600 cursor-pointer text-xs sm:text-sm font-semibold"
                     >
-                      <option value="Owner">Property Owner</option>
-                      <option value="Agent">Agent / Broker</option>
                       <option value="Builder">Builder / Developer</option>
+                      <option value="Admin">System Admin</option>
                     </select>
                   </div>
                 </div>
@@ -471,7 +502,7 @@ function PostPropertyForm() {
                     <button
                       type="button"
                       onClick={() => {
-                        const title = generateAiTitle(formData.bhk, formData.subType, formData.postedBy === "Owner" ? "Owner Listed" : formData.developer, formData.locality || "Bopal");
+                        const title = generateAiTitle(formData.bhk, formData.subType, formData.developer || "Adani Realty", formData.locality || "Bopal");
                         setFormData(prev => ({ ...prev, name: title }));
                       }}
                       className="text-[10px] text-teal-600 dark:text-teal-400 hover:underline font-bold cursor-pointer"
