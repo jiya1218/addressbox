@@ -2,84 +2,84 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #ffffff;
+  --foreground: #1e293b;
   
-  --primary: #0d9488;
-  --primary-hover: #0f766e;
-  --orange-primary: #0d9488;
-  --orange-hover: #0f766e;
+  --primary-blue: #0d6efd;
+  --primary-orange: #f97316;
+  --section-bg: #f8fafc;
   
-  --font-sans: 'Plus Jakarta Sans', 'Inter', sans-serif;
-  --font-display: 'Outfit', sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 .dark {
-  --background: #090d16;
+  --background: #0b0f19;
   --foreground: #f8fafc;
+  --section-bg: #0d1117;
   
-  --primary: #2dd4bf;
-  --primary-hover: #0d9488;
-  --orange-primary: #2dd4bf;
-  --orange-hover: #0d9488;
+  --primary-blue: #2563eb;
+  --primary-orange: #f97316;
 }
 
 body {
   font-family: var(--font-sans);
   background-color: var(--background);
   color: var(--foreground);
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  letter-spacing: -0.015em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1, h2, h3, h4, h5, h6, .font-display {
   font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
-@layer utilities {
-  .bg-luxury-gradient {
-    background: linear-gradient(135deg, #090d16 0%, #0f766e 100%);
-  }
-  
-  .bg-royal-gradient {
-    background: linear-gradient(135deg, #0d9488 0%, #4f46e5 100%);
-  }
+/* Addressbox-style section heading */
+.section-heading {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.3;
+}
 
-  .glass-card {
-    background: rgba(255, 255, 255, 0.85);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(226, 232, 240, 0.9);
-  }
+.dark .section-heading {
+  color: #f1f5f9;
+}
 
-  .dark .glass-card {
-    background: rgba(15, 23, 42, 0.75);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(51, 65, 85, 0.6);
-  }
+/* Custom Wide Container Utility matching Addressbox max width (1440px) */
+.addressbox-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+}
 
-  .glass-panel {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(226, 232, 240, 0.9);
-  }
-
-  .dark .glass-panel {
-    background: rgba(15, 23, 42, 0.9);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(51, 65, 85, 0.8);
+@media (min-width: 640px) {
+  .addressbox-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
   }
 }
 
-.badge-new {
-  @apply bg-emerald-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider animate-pulse;
+@media (min-width: 1024px) {
+  .addressbox-container {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
 }
 
+/* Marquee scrolling animation: on hover slow down speed instead of stopping */
 @keyframes marquee {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
@@ -88,16 +88,80 @@ h1, h2, h3, h4, h5, h6 {
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee 35s linear infinite;
+  animation: marquee 30s linear infinite;
 }
 
-.animate-marquee:hover {
-  animation-play-state: running !important;
+
+/* Addressbox-style card hover */
+.ab-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.625rem;
+  overflow: hidden;
+  transition: all 0.25s ease;
 }
 
+.ab-card:hover {
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  border-color: #cbd5e1;
+  transform: translateY(-2px);
+}
+
+.dark .ab-card {
+  background: #0f172a;
+  border-color: #1e293b;
+}
+
+.dark .ab-card:hover {
+  border-color: #334155;
+}
+
+/* Section alt background */
+.section-alt {
+  background-color: var(--section-bg);
+}
+
+/* Sticky section nav for property detail */
+.sticky-nav {
+  position: sticky;
+  top: 48px;
+  z-index: 40;
+  background: white;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.dark .sticky-nav {
+  background: #0b0f19;
+  border-color: #1e293b;
+}
+
+.sticky-nav-item {
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+  padding: 0.75rem 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.sticky-nav-item:hover,
+.sticky-nav-item.active {
+  color: #2563eb;
+  border-bottom-color: #2563eb;
+}
+
+.dark .sticky-nav-item:hover,
+.dark .sticky-nav-item.active {
+  color: #60a5fa;
+  border-bottom-color: #60a5fa;
+}
+
+/* Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -105,14 +169,23 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .dark ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: #0b0f19;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #0d9488;
-  border-radius: 4px;
+  background: #94a3b8;
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #0f766e;
+  background: #64748b;
+}
+
+/* Hide scrollbar for horizontal scroll areas */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

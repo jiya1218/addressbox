@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { 
   MessageSquare, Send, CheckCircle2, DollarSign, Building2, User, 
-  ShieldCheck, Phone, FileText, Lock, Clock, Plus, Sparkles, ChevronRight, Award
+  ShieldCheck, Phone, FileText, Lock, Clock, Plus, Sparkles, ChevronRight, Award, LogIn, ArrowRight
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -39,7 +39,8 @@ interface ChatChannel {
 }
 
 export default function ChatroomPage() {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
+
   const userRole = (session?.user as any)?.role || "AGENT";
   const userName = session?.user?.name || "RERA Channel Partner";
 
@@ -98,54 +99,31 @@ export default function ChatroomPage() {
       title: "Amit Shah (Buyer Lead)",
       participantType: "BUYER",
       participantName: "Amit Shah",
-      propertyName: "Shaligram 3 BHK Bopal",
-      lastMessage: "Can we schedule site visit for this Sunday morning at 11 AM?",
+      propertyName: "Shivalik Skydeck 4 BHK (₹ 1.85 Cr)",
+      lastMessage: "Can we schedule site visit tomorrow at 4 PM?",
       lastTime: "Yesterday",
-      commissionStatus: "LOCKED",
-      agreedRate: "2.0%",
-      agreedAmount: "₹ 1,70,000",
+      commissionStatus: "NOT_SET",
       messages: [
         {
-          id: 101,
-          sender: "AGENT",
-          senderName: userName,
-          text: "Hello Amit! I am your assigned RERA Channel Partner on EstateNest. I have shortlisted 3 BHK ready apartments in Bopal matching your ₹ 85L budget.",
-          time: "Yesterday 04:00 PM"
-        },
-        {
-          id: 102,
+          id: 1,
           sender: "BUYER",
           senderName: "Amit Shah",
-          text: "Can we schedule site visit for this Sunday morning at 11 AM?",
-          time: "Yesterday 06:15 PM"
-        }
-      ]
-    },
-    {
-      id: "chan-builder-2",
-      title: "Sun Builders (Luxury Villas)",
-      participantType: "BUILDER",
-      participantName: "Sun Builders Sales Desk",
-      propertyName: "Sun Sky Villas Gota (₹ 1.85 Cr)",
-      lastMessage: "Commission Terms Locked at 3.0% (₹ 5,55,000)",
-      lastTime: "2 days ago",
-      commissionStatus: "LOCKED",
-      agreedRate: "3.0%",
-      agreedAmount: "₹ 5,55,000",
-      messages: [
+          text: "Hi, I am interested in Shivalik Skydeck 4 BHK unit.",
+          time: "Yesterday"
+        },
         {
-          id: 201,
-          sender: "BUILDER",
-          senderName: "Sun Builders Sales Desk",
-          text: "Official Mandate Agreement: 3.0% Commission for all closed luxury villa sales in Gota.",
-          time: "2 days ago",
-          type: "COMMISSION_LOCKED",
-          proposalData: {
-            propertyName: "Sun Sky Luxury Villas Gota",
-            rate: "3.0%",
-            amount: "₹ 5,55,000",
-            status: "ACCEPTED"
-          }
+          id: 2,
+          sender: "AGENT",
+          senderName: userName,
+          text: "Hello Mr. Shah! The 4 BHK corner unit is available. Would you like a guided site visit with developer manager?",
+          time: "Yesterday"
+        },
+        {
+          id: 3,
+          sender: "BUYER",
+          senderName: "Amit Shah",
+          text: "Can we schedule site visit tomorrow at 4 PM?",
+          time: "Yesterday"
         }
       ]
     }
@@ -153,11 +131,56 @@ export default function ChatroomPage() {
 
   const [activeChannelId, setActiveChannelId] = useState<string>("chan-builder-1");
   const [inputText, setInputText] = useState("");
-  const [showProposalModal, setShowProposalModal] = useState(false);
+  const [proposalRate, setProposalRate] = useState("2.5%");
 
-  // Commission Negotiator Form
-  const [proposalRate, setProposalRate] = useState("2.5");
-  const [proposalAmount, setProposalAmount] = useState("212500");
+  // Show loading spinner while session status is resolving
+  if (status === "loading") {
+    return (
+      <div className="bg-slate-50 dark:bg-slate-950 min-h-screen py-24 flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="w-10 h-10 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="text-slate-600 dark:text-slate-400 text-xs font-semibold">Verifying secure chat access...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Authentication Guard: Block unauthenticated access to messages
+  if (status === "unauthenticated" || !session) {
+    return (
+      <div className="bg-slate-50 dark:bg-slate-950 min-h-screen py-16 px-4 flex items-center justify-center text-slate-800 dark:text-slate-100">
+        <div className="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-8 max-w-md w-full text-center space-y-5 shadow-xl">
+          
+          <div className="w-16 h-16 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 flex items-center justify-center mx-auto text-blue-600 dark:text-blue-400 shadow-sm">
+            <Lock className="w-8 h-8" />
+          </div>
+
+          <div className="space-y-1.5">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white font-display">
+              Login Required
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium leading-relaxed">
+              Your conversations, builder proposals, and client inquiries are private and protected. Please log in to your account to view your messages.
+            </p>
+          </div>
+
+          <div className="space-y-3 pt-2">
+            <Link href="/login" className="block w-full">
+              <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 text-xs rounded-lg transition flex items-center justify-center space-x-2 shadow cursor-pointer uppercase tracking-wider">
+                <LogIn className="w-4 h-4" />
+                <span>Log In / Sign In</span>
+              </Button>
+            </Link>
+
+            <Link href="/" className="block text-xs text-slate-500 hover:text-slate-800 dark:hover:text-white font-semibold transition">
+              Return to Homepage
+            </Link>
+          </div>
+
+        </div>
+      </div>
+    );
+  }
 
   const activeChannel = channels.find(c => c.id === activeChannelId) || channels[0];
 
@@ -167,291 +190,224 @@ export default function ChatroomPage() {
 
     const newMsg: ChatMessage = {
       id: Date.now(),
-      sender: userRole === "BUILDER" ? "BUILDER" : userRole === "BUYER" ? "BUYER" : "AGENT",
+      sender: "AGENT",
       senderName: userName,
-      text: inputText,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      text: inputText.trim(),
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
     };
 
-    setChannels(prev => prev.map(c => {
-      if (c.id === activeChannelId) {
+    setChannels(prev => prev.map(ch => {
+      if (ch.id === activeChannelId) {
         return {
-          ...c,
-          lastMessage: inputText,
+          ...ch,
+          lastMessage: inputText.trim(),
           lastTime: "Just now",
-          messages: [...c.messages, newMsg]
+          messages: [...ch.messages, newMsg]
         };
       }
-      return c;
+      return ch;
     }));
 
     setInputText("");
   };
 
-  const handleProposeCommission = (e: React.FormEvent) => {
-    e.preventDefault();
-    const rateNum = Number(proposalRate);
-    const amountFormatted = `₹ ${Number(proposalAmount).toLocaleString('en-IN')}`;
+  const handleAcceptProposal = (channelId: string, msgId: number) => {
+    setChannels(prev => prev.map(ch => {
+      if (ch.id === channelId) {
+        const targetMsg = ch.messages.find(m => m.id === msgId);
+        const rate = targetMsg?.proposalData?.rate || "2.5%";
+        const amt = targetMsg?.proposalData?.amount || "₹ 2,12,500";
 
-    const newProposalMsg: ChatMessage = {
-      id: Date.now(),
-      sender: userRole === "BUILDER" ? "BUILDER" : "AGENT",
-      senderName: userName,
-      text: `Proposed Commission Terms: ${rateNum}% (${amountFormatted})`,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      type: "COMMISSION_PROPOSAL",
-      proposalData: {
-        propertyName: activeChannel.propertyName,
-        rate: `${rateNum}%`,
-        amount: amountFormatted,
-        status: "PENDING"
-      }
-    };
-
-    setChannels(prev => prev.map(c => {
-      if (c.id === activeChannelId) {
-        return {
-          ...c,
-          commissionStatus: "NEGOTIATING",
-          agreedRate: `${rateNum}%`,
-          agreedAmount: amountFormatted,
-          lastMessage: `Commission proposal: ${rateNum}% (${amountFormatted})`,
-          lastTime: "Just now",
-          messages: [...c.messages, newProposalMsg]
-        };
-      }
-      return c;
-    }));
-
-    setShowProposalModal(false);
-  };
-
-  const handleAcceptProposal = (msgId: number) => {
-    setChannels(prev => prev.map(c => {
-      if (c.id === activeChannelId) {
-        const updatedMsgs = c.messages.map(m => {
+        const updatedMsgs = ch.messages.map(m => {
           if (m.id === msgId && m.proposalData) {
             return {
               ...m,
-              type: "COMMISSION_LOCKED" as const,
               proposalData: { ...m.proposalData, status: "ACCEPTED" as const }
             };
           }
           return m;
         });
 
-        const proposal = c.messages.find(m => m.id === msgId)?.proposalData;
+        const lockedNotice: ChatMessage = {
+          id: Date.now(),
+          sender: "AGENT",
+          senderName: "System Security Bot",
+          text: `Commission Locked: ${rate} (${amt}) verified & locked under GUJRERA brokerage protocol.`,
+          time: "Just now",
+          type: "COMMISSION_LOCKED"
+        };
 
         return {
-          ...c,
-          commissionStatus: "LOCKED" as const,
-          agreedRate: proposal?.rate || c.agreedRate,
-          agreedAmount: proposal?.amount || c.agreedAmount,
-          lastMessage: `Commission Terms Locked at ${proposal?.rate || c.agreedRate} (${proposal?.amount || c.agreedAmount})`,
-          lastTime: "Just now",
-          messages: updatedMsgs
+          ...ch,
+          commissionStatus: "LOCKED",
+          agreedRate: rate,
+          agreedAmount: amt,
+          messages: [...updatedMsgs, lockedNotice]
         };
       }
-      return c;
+      return ch;
     }));
-
-    alert("Commission Agreement Locked! Terms updated in CRM & Builder Payout Ledger.");
   };
 
   return (
-    <div className="bg-slate-50 dark:bg-slate-950 min-h-screen py-8 text-slate-900 dark:text-white font-sans transition-colors duration-250">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+    <div className="bg-slate-50 dark:bg-[#0b0f19] text-slate-800 dark:text-slate-100 min-h-screen py-6 px-4 sm:px-6 lg:px-8 font-sans">
+      <div className="addressbox-container space-y-4">
         
-        {/* Header Bar */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 rounded-3xl shadow-xl">
+        {/* Top Header */}
+        <div className="flex flex-wrap justify-between items-center bg-white dark:bg-[#0f172a] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
           <div>
-            <span className="text-teal-600 dark:text-teal-400 font-extrabold text-xs uppercase tracking-widest px-3 py-1 bg-teal-50 dark:bg-teal-950/60 border border-teal-200 dark:border-teal-800 rounded-full inline-block">
-              Deal Chatroom & Commission Negotiator
-            </span>
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white font-display mt-1">
-              Live Agent ↔ Builder ↔ Buyer Deal Rooms
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white font-display flex items-center space-x-2">
+              <MessageSquare className="w-6 h-6 text-blue-600" />
+              <span>Deal Chat & Builder Commission Mandates</span>
             </h1>
+            <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+              Logged in as <strong className="text-slate-800 dark:text-white">{userName}</strong> ({userRole})
+            </p>
           </div>
 
-          <div className="flex items-center space-x-3">
-            <Link href="/crm">
-              <Button variant="outline" className="text-xs font-bold border-slate-300 dark:border-slate-800">
-                Return to CRM Dashboard
-              </Button>
-            </Link>
+          <div className="flex items-center space-x-2">
+            <span className="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 px-3 py-1 rounded text-xs font-bold flex items-center space-x-1">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>GUJRERA Lock Protocol Active</span>
+            </span>
           </div>
         </div>
 
-        {/* CHATROOM MAIN VIEW (2 COLUMNS) */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 h-[650px]">
+        {/* Chat Interface Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 bg-white dark:bg-[#0f172a] rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm min-h-[600px]">
           
-          {/* Left Column: Channels List */}
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 flex flex-col space-y-3 shadow-xl overflow-y-auto">
-            <h3 className="font-extrabold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400 px-2 pt-2 border-b border-slate-100 dark:border-slate-800 pb-2">
-              Active Deal Channels ({channels.length})
-            </h3>
+          {/* Left Channels List (4/12) */}
+          <div className="lg:col-span-4 border-r border-slate-200 dark:border-slate-800 p-4 space-y-3 bg-slate-50/50 dark:bg-slate-950/50">
+            <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-2.5">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Active Conversations</span>
+              <span className="bg-blue-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">{channels.length}</span>
+            </div>
 
-            {channels.map(chan => {
-              const isSel = chan.id === activeChannelId;
-
-              return (
-                <div
+            <div className="space-y-2">
+              {channels.map((chan) => (
+                <button
                   key={chan.id}
                   onClick={() => setActiveChannelId(chan.id)}
-                  className={`p-3.5 rounded-2xl cursor-pointer border transition-all ${
-                    isSel 
-                      ? "bg-teal-50/80 dark:bg-teal-950/50 border-teal-500 shadow-md" 
-                      : "bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-teal-300"
+                  className={`w-full text-left p-3 rounded-lg border transition cursor-pointer flex flex-col justify-between space-y-1.5 ${
+                    activeChannelId === chan.id
+                      ? "bg-blue-50 dark:bg-blue-950/60 border-blue-300 dark:border-blue-800 shadow-xs"
+                      : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
                   }`}
                 >
                   <div className="flex justify-between items-start">
-                    <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${
-                      chan.participantType === "BUILDER" 
-                        ? "bg-orange-50 dark:bg-orange-950/60 border-orange-200 dark:border-orange-800 text-orange-600 dark:text-orange-400"
-                        : "bg-blue-50 dark:bg-blue-950/60 border-blue-200 dark:border-blue-800 text-blue-600 dark:text-blue-400"
-                    }`}>
-                      {chan.participantType === "BUILDER" ? "Agent ↔ Builder Mandate" : "Agent ↔ Buyer Client"}
-                    </span>
-                    <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400">{chan.lastTime}</span>
+                    <span className="font-bold text-xs text-slate-900 dark:text-white truncate max-w-[180px]">{chan.title}</span>
+                    <span className="text-[10px] text-slate-400 font-medium">{chan.lastTime}</span>
                   </div>
 
-                  <div className="mt-2 space-y-0.5">
-                    <h4 className="font-black text-sm text-slate-900 dark:text-white font-display truncate">{chan.title}</h4>
-                    <p className="text-xs text-teal-600 dark:text-teal-400 font-bold truncate">{chan.propertyName}</p>
-                  </div>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-1 font-medium">{chan.lastMessage}</p>
 
-                  <div className="mt-2 pt-2 border-t border-slate-200/60 dark:border-slate-800 flex justify-between items-center text-[10px] font-bold">
-                    <span className="text-slate-600 dark:text-slate-400 truncate max-w-[150px]">{chan.lastMessage}</span>
-                    <span className={`px-2 py-0.5 rounded font-black ${
-                      chan.commissionStatus === "LOCKED" 
-                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" 
-                        : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                    }`}>
-                      {chan.commissionStatus === "LOCKED" ? `Locked (${chan.agreedRate})` : "Negotiating"}
-                    </span>
+                  <div className="flex items-center justify-between pt-1 text-[10px]">
+                    <span className="text-slate-400 font-medium">{chan.participantType}</span>
+                    {chan.commissionStatus === "LOCKED" ? (
+                      <span className="bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded font-bold">
+                        Locked {chan.agreedRate}
+                      </span>
+                    ) : chan.commissionStatus === "NEGOTIATING" ? (
+                      <span className="bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 px-1.5 py-0.5 rounded font-bold">
+                        Proposal Pending
+                      </span>
+                    ) : null}
                   </div>
-                </div>
-              );
-            })}
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* Right Column: Live Chat Messages Area & Commission Lock */}
-          <div className="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl flex flex-col shadow-xl overflow-hidden">
+          {/* Right Chat Messages Window (8/12) */}
+          <div className="lg:col-span-8 p-4 sm:p-6 flex flex-col justify-between space-y-4">
             
-            {/* Channel Top Status Header */}
-            <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/80 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+            {/* Header */}
+            <div className="border-b border-slate-200 dark:border-slate-800 pb-3 flex justify-between items-center">
               <div>
-                <div className="flex items-center space-x-2">
-                  <h3 className="font-black text-base text-slate-900 dark:text-white font-display">{activeChannel.title}</h3>
-                  <span className="text-xs text-slate-400">•</span>
-                  <span className="text-xs text-teal-600 dark:text-teal-400 font-bold">{activeChannel.propertyName}</span>
-                </div>
-                <p className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-0.5">
-                  Participant: <span className="font-bold text-slate-900 dark:text-white">{activeChannel.participantName}</span>
-                </p>
+                <h2 className="font-bold text-base text-slate-900 dark:text-white">{activeChannel.title}</h2>
+                <p className="text-xs text-slate-500 font-medium mt-0.5">{activeChannel.propertyName}</p>
               </div>
 
-              {/* Commission Lock / Propose Button */}
-              <div className="flex items-center space-x-2 w-full sm:w-auto justify-end">
-                {activeChannel.commissionStatus === "LOCKED" ? (
-                  <div className="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 px-3 py-1.5 rounded-xl text-xs font-black text-emerald-700 dark:text-emerald-300 flex items-center space-x-1.5">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                    <span>Commission Terms Locked ({activeChannel.agreedRate} • {activeChannel.agreedAmount})</span>
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => setShowProposalModal(true)}
-                    className="bg-orange-500 hover:bg-orange-600 text-white font-black text-xs py-2 px-3.5 rounded-xl shadow transition flex items-center space-x-1.5 cursor-pointer"
-                  >
-                    <DollarSign className="w-4 h-4" />
-                    <span>Propose Commission Terms</span>
-                  </button>
-                )}
-              </div>
+              {activeChannel.commissionStatus === "LOCKED" && (
+                <div className="bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 p-2 rounded text-xs text-right">
+                  <span className="text-emerald-700 dark:text-emerald-300 font-bold block">Commission Locked: {activeChannel.agreedRate}</span>
+                  <span className="text-[11px] text-slate-500 font-medium">Payout Value: {activeChannel.agreedAmount}</span>
+                </div>
+              )}
             </div>
 
-            {/* Chat Messages Stream */}
-            <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 bg-slate-100/40 dark:bg-slate-950/40">
-              {activeChannel.messages.map((msg) => {
-                const isMe = (userRole === "BUILDER" && msg.sender === "BUILDER") || 
-                             (userRole === "AGENT" && msg.sender === "AGENT") || 
-                             (userRole === "BUYER" && msg.sender === "BUYER");
+            {/* Messages Display */}
+            <div className="flex-1 space-y-4 overflow-y-auto max-h-[420px] p-2 pr-3">
+              {activeChannel.messages.map((msg) => (
+                <div key={msg.id} className={`flex flex-col ${msg.sender === "AGENT" ? "items-end" : "items-start"}`}>
+                  
+                  <div className="flex items-center space-x-1.5 mb-1 text-[10px] text-slate-400 font-medium">
+                    <span>{msg.senderName}</span>
+                    <span>•</span>
+                    <span>{msg.time}</span>
+                  </div>
 
-                if (msg.type === "COMMISSION_PROPOSAL" || msg.type === "COMMISSION_LOCKED") {
-                  const isAccepted = msg.type === "COMMISSION_LOCKED" || msg.proposalData?.status === "ACCEPTED";
-
-                  return (
-                    <div key={msg.id} className="max-w-md mx-auto my-4 bg-white dark:bg-slate-900 border-2 border-orange-500/40 dark:border-orange-500/40 p-5 rounded-3xl shadow-xl space-y-3">
-                      <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-2">
-                        <span className="text-[10px] font-black uppercase text-orange-600 dark:text-orange-400 flex items-center space-x-1">
-                          <Award className="w-3.5 h-3.5" />
-                          <span>Formal Commission Agreement Proposal</span>
-                        </span>
-                        <span className="text-[10px] font-bold text-slate-400">{msg.time}</span>
+                  {msg.type === "COMMISSION_PROPOSAL" && msg.proposalData ? (
+                    <div className="bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 p-4 rounded-xl max-w-sm space-y-3 shadow-xs">
+                      <div className="flex items-center space-x-2">
+                        <DollarSign className="w-5 h-5 text-amber-600" />
+                        <span className="font-bold text-xs text-slate-900 dark:text-white uppercase tracking-wider">Brokerage Agreement Proposal</span>
                       </div>
 
-                      <div className="space-y-1">
-                        <h4 className="font-extrabold text-sm text-slate-900 dark:text-white">{msg.proposalData?.propertyName}</h4>
-                        <div className="grid grid-cols-2 gap-2 pt-1 text-xs font-bold">
-                          <div className="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
-                            <span className="text-[10px] text-slate-400 block uppercase">Agreed Rate</span>
-                            <span className="text-orange-600 dark:text-orange-400 font-black text-sm">{msg.proposalData?.rate}</span>
-                          </div>
-                          <div className="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
-                            <span className="text-[10px] text-slate-400 block uppercase">Payout Value</span>
-                            <span className="text-emerald-600 dark:text-emerald-400 font-black text-sm">{msg.proposalData?.amount}</span>
-                          </div>
-                        </div>
+                      <div className="space-y-1 text-xs text-slate-700 dark:text-slate-200 font-medium">
+                        <p>Property: <strong>{msg.proposalData.propertyName}</strong></p>
+                        <p>Proposed Rate: <strong className="text-amber-600 font-bold">{msg.proposalData.rate}</strong></p>
+                        <p>Estimated Payout: <strong className="text-slate-900 dark:text-white font-bold">{msg.proposalData.amount}</strong></p>
                       </div>
 
-                      {isAccepted ? (
-                        <div className="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 p-2.5 rounded-xl text-center text-xs font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center justify-center space-x-1.5">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                          <span>Agreement Terms Accepted & Locked</span>
+                      {msg.proposalData.status === "ACCEPTED" ? (
+                        <div className="bg-emerald-600 text-white p-2 rounded text-center text-xs font-bold flex items-center justify-center space-x-1">
+                          <CheckCircle2 className="w-4 h-4" />
+                          <span>Agreement Accepted & Locked</span>
                         </div>
                       ) : (
                         <button
-                          onClick={() => handleAcceptProposal(msg.id)}
-                          className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs uppercase tracking-wider rounded-xl shadow cursor-pointer transition"
+                          onClick={() => handleAcceptProposal(activeChannel.id, msg.id)}
+                          className="w-full py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs rounded transition shadow-xs cursor-pointer"
                         >
-                          Accept & Lock Commission Terms
+                          Accept & Lock Commission
                         </button>
                       )}
                     </div>
-                  );
-                }
-
-                return (
-                  <div key={msg.id} className={`flex flex-col ${isMe ? "items-end" : "items-start"}`}>
-                    <span className="text-[10px] font-bold text-slate-500 mb-1 px-1">
-                      {msg.senderName} • {msg.time}
-                    </span>
-                    <div className={`p-3.5 rounded-2xl max-w-sm text-xs font-semibold leading-relaxed shadow-sm ${
-                      isMe 
-                        ? "bg-teal-600 text-white rounded-tr-none" 
-                        : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white rounded-tl-none"
+                  ) : msg.type === "COMMISSION_LOCKED" ? (
+                    <div className="bg-emerald-50 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-800 p-3 rounded-xl max-w-md text-xs font-bold text-emerald-700 dark:text-emerald-300 flex items-center space-x-2 shadow-xs">
+                      <CheckCircle2 className="w-5 h-5 shrink-0" />
+                      <span>{msg.text}</span>
+                    </div>
+                  ) : (
+                    <div className={`p-3 rounded-xl text-xs max-w-md font-medium ${
+                      msg.sender === "AGENT"
+                        ? "bg-blue-600 text-white rounded-br-none"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-bl-none"
                     }`}>
                       {msg.text}
                     </div>
-                  </div>
-                );
-              })}
+                  )}
+
+                </div>
+              ))}
             </div>
 
-            {/* Bottom Message Input Bar */}
-            <form onSubmit={handleSendMessage} className="p-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center space-x-3">
+            {/* Input Form */}
+            <form onSubmit={handleSendMessage} className="flex items-center space-x-2 pt-3 border-t border-slate-200 dark:border-slate-800">
               <input
                 type="text"
+                placeholder="Type your message..."
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
-                placeholder="Type message, site visit dates, or commission terms..."
-                className="flex-1 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-xs font-semibold rounded-xl px-4 py-3 outline-none focus:border-teal-600"
+                className="flex-1 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3.5 py-2.5 text-xs text-slate-900 dark:text-white outline-none focus:border-blue-600 font-medium"
               />
               <button
                 type="submit"
-                className="bg-teal-600 hover:bg-teal-700 text-white p-3 rounded-xl shadow cursor-pointer transition"
+                className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-lg transition shadow-xs flex items-center space-x-1.5 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
+                <span>Send</span>
               </button>
             </form>
 
@@ -460,56 +416,6 @@ export default function ChatroomPage() {
         </div>
 
       </div>
-
-      {/* PROPOSE COMMISSION MODAL */}
-      {showProposalModal && (
-        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-6 animate-in fade-in zoom-in-95">
-            <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-3">
-              <div>
-                <h3 className="font-extrabold text-base text-slate-900 dark:text-white uppercase font-display">Propose Property Commission</h3>
-                <span className="text-[11px] text-teal-600 dark:text-teal-400 font-bold block">{activeChannel.propertyName}</span>
-              </div>
-              <button onClick={() => setShowProposalModal(false)} className="text-slate-500 hover:text-slate-900 dark:hover:text-white font-black text-lg">✕</button>
-            </div>
-
-            <form onSubmit={handleProposeCommission} className="space-y-4">
-              <div className="space-y-1">
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">Agreed Commission Rate (%) *</label>
-                <input
-                  type="number"
-                  step="0.1"
-                  required
-                  value={proposalRate}
-                  onChange={(e) => setProposalRate(e.target.value)}
-                  placeholder="e.g. 2.5"
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-xs font-semibold rounded-xl px-4 py-3 outline-none focus:border-teal-600"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase">Estimated Payout Amount (INR) *</label>
-                <input
-                  type="number"
-                  required
-                  value={proposalAmount}
-                  onChange={(e) => setProposalAmount(e.target.value)}
-                  placeholder="e.g. 212500"
-                  className="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white text-xs font-semibold rounded-xl px-4 py-3 outline-none focus:border-teal-600"
-                />
-              </div>
-
-              <button
-                type="submit"
-                className="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs uppercase py-3.5 rounded-xl transition shadow-lg cursor-pointer"
-              >
-                Send Formal Commission Proposal
-              </button>
-            </form>
-          </div>
-        </div>
-      )}
-
     </div>
   );
 }

@@ -1,36 +1,44 @@
+"use client";
+
 import React from "react";
-import { AHMEDABAD_GANDHINAGAR_IMAGES } from "@/data/ahmedabad_gandhinagar_images";
+
+const partnerLogos = [
+  { name: "Adani Realty", img: "/assets/images/partners/adani_reality.png" },
+  { name: "Godrej Properties", img: "/assets/images/partners/godrej.png" },
+  { name: "Shilp Group", img: "/assets/images/partners/shilp_group.png" },
+  { name: "Kavisha Group", img: "/assets/images/partners/kavisha_group.png" },
+  { name: "Sun Communities", img: "/assets/images/partners/sun_communities.png" },
+  { name: "Arvind SmartSpaces", img: "/assets/images/partners/arvind_smartspace.png" },
+  { name: "Dobariya & Co.", img: "/assets/images/partners/dobariya.png" },
+  { name: "Samatva Group", img: "/assets/images/partners/samatva_group.png" },
+  { name: "Trogon Group", img: "/assets/images/partners/trogon_group.png" },
+];
 
 export default function PartnerMarquee() {
-  const partners = AHMEDABAD_GANDHINAGAR_IMAGES.builders;
-  // Duplicate array to create seamless loop
-  const loopPartners = [...partners, ...partners];
+  const doubled = [...partnerLogos, ...partnerLogos, ...partnerLogos];
+
   return (
-    <section className="py-12 bg-slate-50 border-b border-slate-200 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-        <div className="text-center">
-          <h3 className="text-xs uppercase font-extrabold tracking-widest text-slate-600 dark:text-slate-400">
-            Our Developer Partners
-          </h3>
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900 font-display mt-0.5">
-            Top Gujarat Real Estate Builders
-          </h2>
-        </div>
-        <div className="relative w-full overflow-hidden py-2">
-          <div className="flex items-center space-x-12 sm:space-x-16 animate-marquee whitespace-nowrap">
-            {[...partners, ...partners, ...partners].map((partner, idx) => (
-              <div
-                key={idx}
-                className="flex items-center justify-center shrink-0 h-14 w-40 sm:w-48 px-2"
-              >
-                <img
-                  src={partner.logo}
-                  alt={partner.name}
-                  className="max-h-12 max-w-full object-contain filter drop-shadow-sm hover:scale-105 transition-all duration-300"
-                />
-              </div>
-            ))}
-          </div>
+    <section className="py-8 border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-[#0b0f19]">
+      <div className="addressbox-container mb-6">
+        <h2 className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white font-display text-center">
+          Our Partners
+        </h2>
+      </div>
+      <div className="overflow-hidden w-full">
+        <div className="animate-marquee flex items-center">
+          {doubled.map((partner, i) => (
+            <div
+              key={`${partner.name}-${i}`}
+              className="flex-shrink-0 mx-6 flex items-center justify-center h-20 sm:h-24 w-52 sm:w-64 bg-transparent border-0 shadow-none px-2"
+            >
+              <img
+                src={partner.img}
+                alt={partner.name}
+                className="max-h-16 sm:max-h-20 max-w-full object-contain filter drop-shadow-xs dark:brightness-110 hover:scale-105 transition-transform duration-300"
+                loading="lazy"
+              />
+            </div>
+          ))}
         </div>
       </div>
     </section>
